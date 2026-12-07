@@ -25,3 +25,13 @@ The upstream source and its copyright/license notices must remain intact. See [L
 ## Build
 
 The GitHub Actions workflow builds the Android app from the pinned upstream source and uploads the APK as a workflow artifact. The APK is unsigned unless a signing setup is explicitly added by the repository owner.
+
+## Build it
+
+Open the **Actions** tab and select **Build Dynamic Island 0.1.18 Unofficial**. Each successful run uploads:
+
+- `DynamicIsland-0.1.18-Unofficial-debug.apk` (debug-signed, intended for first install)
+- `DynamicIsland-0.1.18-Unofficial-unsigned.apk` (release build, requires signing before installation)
+- `SHA256SUMS.txt` and the unit-test report
+
+The source checkout is pinned to a specific commit and patched by `scripts/apply_unofficial.py`, so builds are reproducible. The app keeps the original package ID for its SystemUI/LSPosed integration.
