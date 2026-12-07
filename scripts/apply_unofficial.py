@@ -107,6 +107,19 @@ def apply(source: Path) -> None:
         version_row + '\n        ui.actionRow(information, getString(R.string.unofficial_title), getString(R.string.unofficial_summary), null);',
     )
 
+    # Align the upstream material regression with the new first-run Frosted default.
+    material_test = "app/src/test/java/dev/android/dynamicisland/settings/MaterialStyleTest.java"
+    replace_once(
+        source, material_test,
+        "classicDefaultAndExplicitFrostedPersistWithoutChangingOtherAppearancePreferences",
+        "frostedDefaultAndExplicitClassicPersistWithoutChangingOtherAppearancePreferences",
+    )
+    replace_once(
+        source, material_test,
+        "ModuleSettings.configurePreview(prefs);assertFalse(ModuleSettings.frostedMaterial());",
+        "ModuleSettings.configurePreview(prefs);assertTrue(ModuleSettings.frostedMaterial());",
+    )
+
     test_relative = Path("app/src/test/java/dev/android/dynamicisland/island/graphics/CinematicMotionProfileTest.java")
     test_source = Path(__file__).resolve().parent.parent / test_relative
     if not test_source.is_file():
