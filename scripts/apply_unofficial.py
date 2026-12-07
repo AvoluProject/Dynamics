@@ -95,8 +95,8 @@ def apply(source: Path) -> None:
     replace_once(
         source, strings,
         "</resources>",
-        '    <string name="unofficial_title">Unofficial community build</string>\n'
-        '    <string name="unofficial_summary">Independent 0.1.18 community version based on the original project by sampple-korea. Not affiliated with or endorsed by the original developer.</string>\n'
+        '    <string name="unofficial_title" translatable="false">Unofficial community build</string>\n'
+        '    <string name="unofficial_summary" translatable="false">Independent 0.1.18 community version based on the original project by sampple-korea. Not affiliated with or endorsed by the original developer.</string>\n'
         "</resources>",
     )
 
