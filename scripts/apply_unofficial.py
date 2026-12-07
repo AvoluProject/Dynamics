@@ -116,9 +116,9 @@ def apply(source: Path) -> None:
     )
     replace_once(
         source, material_test,
-        "prefs.edit().clear().putInt(ModuleSettings.KEY_GLOW_COLOUR,0xffccbbaa).commit();\\n"
+        "prefs.edit().clear().putInt(ModuleSettings.KEY_GLOW_COLOUR,0xffccbbaa).commit();\n"
         "        ModuleSettings.configurePreview(prefs);assertFalse(ModuleSettings.frostedMaterial());",
-        "prefs.edit().clear().putInt(ModuleSettings.KEY_GLOW_COLOUR,0xffccbbaa).commit();\\n"
+        "prefs.edit().clear().putInt(ModuleSettings.KEY_GLOW_COLOUR,0xffccbbaa).commit();\n"
         "        ModuleSettings.configurePreview(prefs);assertTrue(ModuleSettings.frostedMaterial());",
     )
 
