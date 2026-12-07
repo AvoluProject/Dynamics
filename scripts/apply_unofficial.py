@@ -107,6 +107,14 @@ def apply(source: Path) -> None:
         version_row + '\n        ui.actionRow(information, getString(R.string.unofficial_title), getString(R.string.unofficial_summary), null);',
     )
 
+    test_relative = Path("app/src/test/java/dev/android/dynamicisland/island/graphics/CinematicMotionProfileTest.java")
+    test_source = Path(__file__).resolve().parent.parent / test_relative
+    if not test_source.is_file():
+        raise RuntimeError("The Dynamics cinematic motion regression test is missing")
+    test_target = source / test_relative
+    test_target.parent.mkdir(parents=True, exist_ok=True)
+    test_target.write_text(test_source.read_text(encoding="utf-8"), encoding="utf-8")
+
     notes = source / "docs/release-notes/0.1.18-unofficial.md"
     notes.parent.mkdir(parents=True, exist_ok=True)
     notes.write_text(
