@@ -1,0 +1,89 @@
+name: Build Dynamic Island 0.1.18 Unofficial
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dynamics-018-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Test and build APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout Dynamics build recipe
+        uses: actions/checkout@v4
+
+      - name: Checkout pinned Dynamic Island source
+        uses: actions/checkout@v4
+        with:
+          repository: AvoluProject/dynamicisland
+          ref: 0d52b9de77a64cbd6e073d688b240efba6a50643
+          path: upstream
+          persist-credentials: false
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Apply 0.1.18 Unofficial patchset
+        run: python3 scripts/apply_unofficial.py upstream
+
+      - name: Install Android SDK packages
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Validate translations
+        working-directory: upstream
+        run: |
+          python3 scripts/translations.py check
+          python3 -m unittest discover -s scripts/tests
+
+      - name: Run regression tests and build APKs
+        working-directory: upstream
+        run: ./gradlew --no-daemon testReleaseUnitTest assembleDebug assembleRelease
+
+      - name: Verify framework stubs are not packaged
+        working-directory: upstream
+        run: |
+          if ! command -v rg > /dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ripgrep
+          fi
+          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" dex packages --defined-only app/build/outputs/apk/release/app-release-unsigned.apk > /tmp/defined-packages.txt
+          if rg -q 'android\.view\.CompositionSamplingListener' /tmp/defined-packages.txt; then
+            echo 'Compile-only framework stub must never be packaged into the APK'
+            exit 1
+          fi
+
+      - name: Prepare APK artifacts
+        working-directory: upstream
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/DynamicIsland-0.1.18-Unofficial-debug.apk
+          cp app/build/outputs/apk/release/app-release-unsigned.apk dist/DynamicIsland-0.1.18-Unofficial-unsigned.apk
+          (cd dist && sha256sum *.apk > SHA256SUMS.txt)
+          ls -lh dist
+
+      - name: Upload APKs and test reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: DynamicIsland-0.1.18-Unofficial
+          path: |
+            upstream/dist/
+            upstream/app/build/reports/tests/testReleaseUnitTest/
+          if-no-files-found: error
+          retention-days: 14
