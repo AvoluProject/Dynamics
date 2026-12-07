@@ -116,8 +116,10 @@ def apply(source: Path) -> None:
     )
     replace_once(
         source, material_test,
-        "ModuleSettings.configurePreview(prefs);assertFalse(ModuleSettings.frostedMaterial());",
-        "ModuleSettings.configurePreview(prefs);assertTrue(ModuleSettings.frostedMaterial());",
+        "prefs.edit().clear().putInt(ModuleSettings.KEY_GLOW_COLOUR,0xffccbbaa).commit();\\n"
+        "        ModuleSettings.configurePreview(prefs);assertFalse(ModuleSettings.frostedMaterial());",
+        "prefs.edit().clear().putInt(ModuleSettings.KEY_GLOW_COLOUR,0xffccbbaa).commit();\\n"
+        "        ModuleSettings.configurePreview(prefs);assertTrue(ModuleSettings.frostedMaterial());",
     )
 
     test_relative = Path("app/src/test/java/dev/android/dynamicisland/island/graphics/CinematicMotionProfileTest.java")
