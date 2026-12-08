@@ -62,6 +62,76 @@ def apply(source: Path, recipe: Path) -> None:
         xml+=f'    <string name="{key}">{value}</string>\n'
     replace_once(source,strings,"</resources>",xml+"</resources>")
 
+    # The original complete locales must keep the translation checker green.
+    translated = {
+      "values-ja": {
+        "zynamic_tagline":"スマートフォンを、もっと生き生きと。",
+        "zynamic_release_badge":"新デザイン  •  0.3.0",
+        "zynamic_quick_access":"クイックアクセス","zynamic_more":"その他",
+        "changelog_title":"Zynamic Island の新機能","changelog_summary":"バージョン 0.3.0 の変更点を見る",
+        "changelog_body":"ZYNAMIC ISLAND 0.3.0\\n\\nブランドとインターフェースを全面刷新しました。\\n\\n• アプリ名、ランチャーアイコン、ビジュアルアイデンティティを一新。\\n• ブランドヘッダー、クイックアクセス、分かりやすいナビゲーションを備えた設定画面。\\n• ダーク／ライト配色、カード、余白、タッチフィードバックを更新。\\n• アプリ言語としてインドネシア語を追加。未翻訳の詳細説明は英語で表示されます。\\n• 0.2.0 の Motion Studio とジェスチャー感度は引き続き利用可能。\\n• LSPosed のパッケージ ID と System UI 連携を維持し、既存アプリを直接更新できます。",
+        "zynamic_profile_feature_title":"4 つのプロファイルを備えた Motion Studio",
+        "zynamic_profile_feature_summary":"Cinematic、Liquid、Snappy、Soft が島全体の動きを調整します。",
+        "zynamic_gesture_feature_title":"好みに合わせてジェスチャーを調整",
+        "zynamic_gesture_feature_summary":"プル、スワイプ、フリック、非表示ジェスチャーの感度を調整します。",
+        "zynamic_brand_feature_title":"島に新しいアイデンティティ",
+        "zynamic_brand_feature_summary":"新しいランチャーアイコンと再設計された設定画面。",
+        "brand_about_title":"Zynamic Island について",
+        "brand_about_summary":"オリジナル Dynamic Island を基にした独立したコミュニティ版。"
+      },
+      "values-ko": {
+        "zynamic_tagline":"휴대폰을 조금 더 생동감 있게.",
+        "zynamic_release_badge":"새로운 디자인  •  0.3.0",
+        "zynamic_quick_access":"빠른 실행","zynamic_more":"더 보기",
+        "changelog_title":"Zynamic Island의 새로운 기능","changelog_summary":"버전 0.3.0 변경 사항 보기",
+        "changelog_body":"ZYNAMIC ISLAND 0.3.0\\n\\n브랜드와 인터페이스를 전면 새롭게 바꿨습니다.\\n\\n• Zynamic Island 이름, 런처 아이콘, 시각적 정체성 변경.\\n• 브랜드 헤더, 빠른 실행 타일, 간결한 탐색을 갖춘 설정 홈 재설계.\\n• 다크/라이트 색상, 카드 표면, 간격, 터치 피드백 개선.\\n• 앱 언어로 인도네시아어 추가. 번역되지 않은 세부 설명은 영어로 표시될 수 있습니다.\\n• 0.2.0의 Motion Studio와 제스처 감도 기능 유지.\\n• 기존 설치를 바로 업데이트할 수 있도록 LSPosed 패키지 ID와 System UI 연동 유지.",
+        "zynamic_profile_feature_title":"네 가지 프로필을 갖춘 Motion Studio",
+        "zynamic_profile_feature_summary":"Cinematic, Liquid, Snappy, Soft 프로필로 아일랜드 전체의 움직임을 조절합니다.",
+        "zynamic_gesture_feature_title":"원하는 방식으로 제스처 조절",
+        "zynamic_gesture_feature_summary":"당기기, 스와이프, 플릭, 숨기기 제스처의 감도를 조절합니다.",
+        "zynamic_brand_feature_title":"아일랜드의 새로운 정체성",
+        "zynamic_brand_feature_summary":"새 런처 아이콘과 새롭게 디자인된 설정 화면을 제공합니다.",
+        "brand_about_title":"Zynamic Island 정보",
+        "brand_about_summary":"원본 Dynamic Island를 기반으로 한 독립 커뮤니티 버전입니다."
+      },
+      "values-zh": {
+        "zynamic_tagline":"让手机界面更有活力。",
+        "zynamic_release_badge":"全新设计  •  0.3.0",
+        "zynamic_quick_access":"快捷入口","zynamic_more":"更多",
+        "changelog_title":"Zynamic Island 更新内容","changelog_summary":"查看 0.3.0 版本的改动",
+        "changelog_body":"ZYNAMIC ISLAND 0.3.0\\n\\n品牌与界面全面焕新。\\n\\n• 更换 Zynamic Island 名称、桌面图标和视觉标识。\\n• 设置首页重新设计，加入品牌标题、快捷入口卡片和更清晰的导航。\\n• 更新深色/浅色配色、卡片表面、间距和触控反馈。\\n• 新增印尼语应用语言，尚未翻译的专业说明会回退到英语。\\n• 保留 0.2.0 的 Motion Studio 和手势灵敏度功能。\\n• 保留原 LSPosed 包名和 System UI 集成，可直接更新现有安装。",
+        "zynamic_profile_feature_title":"包含四种配置的 Motion Studio",
+        "zynamic_profile_feature_summary":"Cinematic、Liquid、Snappy 和 Soft 可调整整个灵动岛的动态效果。",
+        "zynamic_gesture_feature_title":"按习惯调整手势控制",
+        "zynamic_gesture_feature_summary":"调整下拉、滑动、快速甩动和隐藏手势的灵敏度。",
+        "zynamic_brand_feature_title":"灵动岛的新品牌形象",
+        "zynamic_brand_feature_summary":"全新桌面图标与重新设计的设置界面。",
+        "brand_about_title":"关于 Zynamic Island",
+        "brand_about_summary":"基于原版 Dynamic Island 的独立社区版本。"
+      },
+      "values-ru": {
+        "zynamic_tagline":"Сделайте телефон немного живее.",
+        "zynamic_release_badge":"НОВЫЙ ДИЗАЙН  •  0.3.0",
+        "zynamic_quick_access":"Быстрый доступ","zynamic_more":"Ещё",
+        "changelog_title":"Что нового в Zynamic Island","changelog_summary":"Изменения версии 0.3.0",
+        "changelog_body":"ZYNAMIC ISLAND 0.3.0\\n\\nПолностью обновлены бренд и интерфейс.\\n\\n• Новое название Zynamic Island, значок приложения и визуальный стиль.\\n• Переработана главная страница настроек: фирменный заголовок, плитки быстрого доступа и понятная навигация.\\n• Обновлены тёмная и светлая палитры, карточки, отступы и отклик на касания.\\n• Добавлен индонезийский язык приложения; непереведённые специальные описания остаются на английском.\\n• Сохранены Motion Studio и настройка чувствительности жестов из 0.2.0.\\n• Сохранены исходный ID пакета LSPosed и интеграция с System UI для обновления поверх прежней установки.",
+        "zynamic_profile_feature_title":"Motion Studio с четырьмя профилями",
+        "zynamic_profile_feature_summary":"Профили Cinematic, Liquid, Snappy и Soft настраивают движения всего островка.",
+        "zynamic_gesture_feature_title":"Настройка жестов под себя",
+        "zynamic_gesture_feature_summary":"Меняйте чувствительность потягивания, свайпов, быстрых движений и скрытия.",
+        "zynamic_brand_feature_title":"Новый образ островка",
+        "zynamic_brand_feature_summary":"Новый значок приложения и обновлённый экран настроек.",
+        "brand_about_title":"О Zynamic Island",
+        "brand_about_summary":"Независимая версия сообщества на основе оригинального Dynamic Island."
+      }
+    }
+    for directory, values in translated.items():
+        locale_xml=""
+        for key,value in values.items():
+            safe=value.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;")
+            locale_xml+=f'    <string name="{key}">{safe}</string>\\n'
+        replace_once(source,f"app/src/main/res/{directory}/strings.xml","</resources>",locale_xml+"</resources>")
+
     # Indonesian is a selectable locale. Incomplete long-tail strings fall back to English.
     locales="app/src/main/res/xml/locales_config.xml"
     replace_once(source,locales,'    <locale android:name="en" />',
