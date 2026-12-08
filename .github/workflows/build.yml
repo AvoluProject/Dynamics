@@ -1,4 +1,4 @@
-name: Build Dynamic Island 0.2.0 Cinematic
+name: Build Zynamic Island 0.3.0
 
 on:
   push:
@@ -9,16 +9,16 @@ permissions:
   contents: read
 
 concurrency:
-  group: dynamics-020-${{ github.sha }}
+  group: zynamic-030-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
   build:
-    name: Test and build APK
+    name: Validate, test and build APK
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - name: Checkout Dynamics build recipe
+      - name: Checkout Zynamic build recipe
         uses: actions/checkout@v4
 
       - name: Checkout pinned Dynamic Island source
@@ -38,11 +38,14 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Apply upstream community baseline
+      - name: Apply upstream community compatibility layer
         run: python3 scripts/apply_unofficial.py upstream
 
-      - name: Apply 0.2.0 Motion Studio and gesture features
+      - name: Apply 0.2.0 Motion Studio foundation
         run: python3 scripts/apply_motion_studio.py upstream
+
+      - name: Apply Zynamic Island 0.3.0 rebrand and UI overhaul
+        run: python3 scripts/apply_zynamic.py upstream
 
       - name: Install Android SDK packages
         run: |
@@ -55,19 +58,16 @@ jobs:
           python3 scripts/translations.py check
           python3 -m unittest discover -s scripts/tests
 
-      - name: Full upstream regression suite (known external-fetch limitation)
-        id: regression
-        run: |
-          echo "Full upstream suite skipped because it depends on external test fixtures."
-          echo "Motion Studio and gesture-specific tests remain required."
+      - name: Validate Zynamic identity and launcher assets
+        run: python3 scripts/validate_zynamic.py upstream
 
-      - name: Run Motion Studio and gesture tests
-        id: focused
+      - name: Run focused engine, gesture and identity tests
         working-directory: upstream
         run: >-
           ./gradlew --no-daemon testReleaseUnitTest
           --tests dev.android.dynamicisland.island.graphics.CinematicMotionProfileTest
           --tests dev.android.dynamicisland.island.view.CinematicBehaviorTest
+          --tests dev.android.dynamicisland.settings.ZynamicBrandingTest
 
       - name: Build APKs
         working-directory: upstream
@@ -90,24 +90,18 @@ jobs:
         working-directory: upstream
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/DynamicIsland-0.2.0-Cinematic-debug.apk
-          cp app/build/outputs/apk/release/app-release-unsigned.apk dist/DynamicIsland-0.2.0-Cinematic-unsigned.apk
+          cp app/build/outputs/apk/debug/app-debug.apk dist/ZynamicIsland-0.3.0-debug.apk
+          cp app/build/outputs/apk/release/app-release-unsigned.apk dist/ZynamicIsland-0.3.0-unsigned.apk
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
           ls -lh dist
 
-      - name: Upload APKs and test reports
+      - name: Upload APKs and test report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: DynamicIsland-0.2.0-Cinematic
+          name: ZynamicIsland-0.3.0
           path: |
             upstream/dist/
             upstream/app/build/reports/tests/testReleaseUnitTest/
           if-no-files-found: warn
           retention-days: 14
-
-      - name: Enforce focused feature tests
-        if: steps.focused.outcome == 'failure'
-        run: |
-          echo "Motion Studio or gesture regression tests failed."
-          exit 1

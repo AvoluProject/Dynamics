@@ -1,38 +1,36 @@
-# Dynamic Island 0.2.0 Cinematic
+# Zynamic Island 0.3.0
 
-An unofficial community build based on [Dynamic Island by sampple-korea](https://github.com/sampple-korea/dynamicisland).
+An unofficial community rebrand based on [Dynamic Island by sampple-korea](https://github.com/sampple-korea/dynamicisland).
 
-> **Unofficial community build notice:** This project is not affiliated with, endorsed by, or maintained by the original developer. Original project credits and the MIT license are preserved.
+> **Community build notice:** Zynamic Island is an independent project based on the original open-source Dynamic Island. It is not affiliated with or endorsed by the original developer. The upstream MIT licence and copyright notices are preserved.
 
-## Direction
+## What's new in 0.3.0
 
-The 0.2.0 Cinematic update adds a real Motion Studio and user-adjustable gesture behavior while retaining the original One UI / LSPosed integration and existing activity support:
+- **New identity:** Zynamic Island name, redesigned adaptive launcher icon and updated app branding.
+- **Settings redesign:** new branded home header, two-column quick-access tiles, clearer hierarchy and a redesigned visual system for cards, controls and navigation.
+- **Interaction refresh:** press feedback, subtle scale transitions and haptic response on interactive settings surfaces.
+- **Bahasa Indonesia:** added as a selectable per-app language. Untranslated specialist descriptions safely fall back to English.
+- **In-app changelog:** release changes are shown in Settings → About, with version-specific release highlights.
 
-- **Motion Studio:** four real engine-wide profiles, Cinematic, Liquid, Snappy and Soft. Each changes spring frequency, damping and transition timing across the island.
-- **Gesture Sensitivity:** one slider adjusts pull-to-open travel, flick velocity, horizontal paging and dismissal thresholds.
-- **Live preview:** profile selection updates the existing preview immediately; System UI reads the persisted profile independently.
-- **Red NEW stamps:** both newly introduced settings are visibly marked in Settings.
-- Refined liquid-bridge recoil, card staggering, squash/stretch and content reveal timing.
-- Existing media, calls, timers, notifications, progress and system-event cards remain supported.
+## Kept from 0.2.0
 
-## Source and credits
+- Motion Studio profiles: Cinematic, Liquid, Snappy and Soft.
+- Gesture Sensitivity for pull-to-open, paging, flick and dismiss thresholds.
+- Live preview, existing notification cards, calls, music, timers, progress and system event support.
+
+## Compatibility and upgrade
+
+The original application ID `dev.android.dynamicisland` and LSPosed/System UI integration are intentionally preserved. This allows 0.3.0 to update the existing installation instead of creating a separate module. The launcher icon is packaged in the new APK, so it changes when the updated app is installed.
+
+Zynamic Island's settings UI and branding are community changes. Actual System UI behaviour still needs validation on the target Samsung firmware.
+
+## Source and build
 
 - Original project: https://github.com/sampple-korea/dynamicisland
 - Development fork: https://github.com/AvoluProject/dynamicisland
-- This build: https://github.com/AvoluProject/Dynamics
+- This build recipe: https://github.com/AvoluProject/Dynamics
 
-The upstream source and its copyright/license notices must remain intact. See [LICENSE](LICENSE).
-
-## Build
-
-The GitHub Actions workflow builds the Android app from the pinned upstream source and uploads the APK as a workflow artifact. The APK is unsigned unless a signing setup is explicitly added by the repository owner.
-
-## Build it
-
-Open the **Actions** tab and select **Build Dynamic Island 0.2.0 Cinematic**. Each successful run uploads:
-
-- `DynamicIsland-0.2.0-Cinematic-debug.apk` (debug-signed, intended for first install)
-- `DynamicIsland-0.2.0-Cinematic-unsigned.apk` (release build, requires signing before installation)
+Open the Actions tab and select **Build Zynamic Island 0.3.0**. A successful run uploads:
+- `ZynamicIsland-0.3.0-debug.apk` (debug-signed)
+- `ZynamicIsland-0.3.0-unsigned.apk` (release build, requires signing)
 - `SHA256SUMS.txt` and the unit-test report
-
-The source checkout is pinned to a specific commit and patched by `scripts/apply_unofficial.py`, so builds are reproducible. The app keeps the original package ID for its SystemUI/LSPosed integration.

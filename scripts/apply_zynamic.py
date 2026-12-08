@@ -1,0 +1,425 @@
+#!/usr/bin/env python3
+"""Apply Zynamic Island 0.3.0 identity, Indonesian locale and Settings redesign."""
+from __future__ import annotations
+import argparse, shutil, sys
+from pathlib import Path
+import xml.etree.ElementTree as ET
+
+def replace_once(root: Path, rel: str, old: str, new: str) -> None:
+    path=root/rel
+    if not path.is_file(): raise RuntimeError(f"Missing upstream file: {rel}")
+    text=path.read_text(encoding="utf-8")
+    n=text.count(old)
+    if n!=1: raise RuntimeError(f"Patch guard failed for {rel}: expected one match, found {n}")
+    path.write_text(text.replace(old,new,1),encoding="utf-8")
+
+def replace_all(root: Path, rel: str, old: str, new: str) -> None:
+    path=root/rel
+    if not path.is_file(): raise RuntimeError(f"Missing upstream file: {rel}")
+    text=path.read_text(encoding="utf-8")
+    n=text.count(old)
+    if n<1: raise RuntimeError(f"Patch guard failed for {rel}: expected matches, found {n}")
+    path.write_text(text.replace(old,new),encoding="utf-8")
+
+def apply(source: Path, recipe: Path) -> None:
+    # Version update, preserving applicationId and Xposed scope.
+    replace_once(source,"app/build.gradle","versionCode 126","versionCode 127")
+    replace_once(source,"app/build.gradle",
+        "versionName providers.gradleProperty('localVersionName').getOrElse('0.2.0 Cinematic')",
+        "versionName providers.gradleProperty('localVersionName').getOrElse('0.3.0 Zynamic Island')")
+
+    strings="app/src/main/res/values/strings.xml"
+    replace_once(source,strings,
+        '<string name="app_name" translatable="false">Dynamic Island</string>',
+        '<string name="app_name" translatable="false">Zynamic Island</string>')
+    replace_once(source,strings,
+        '<string name="xposed_description">Unofficial community build inspired by iOS 27. Brings Dynamic Island-style live cards to Samsung One UI.</string>',
+        '<string name="xposed_description">Zynamic Island brings live notification cards, motion profiles and gesture controls to Android. Independent community build based on the original Dynamic Island project.</string>')
+    replace_once(source,strings,
+        '<string name="unofficial_summary" translatable="false">Independent 0.2.0 Cinematic community version based on the original project by sampple-korea.</string>',
+        '<string name="unofficial_summary" translatable="false">Zynamic Island 0.3.0 is an independent community rebrand based on Dynamic Island by sampple-korea. It is not affiliated with or endorsed by the original developer.</string>')
+
+    additions={
+      "zynamic_tagline":"Your phone, a little more alive.",
+      "zynamic_release_badge":"NEW LOOK  •  0.3.0",
+      "zynamic_quick_access":"Quick access",
+      "zynamic_more":"More",
+      "changelog_title":"What’s new in Zynamic Island",
+      "changelog_summary":"See what changed in version 0.3.0",
+      "changelog_body":"ZYNAMIC ISLAND 0.3.0\n\nA complete identity and interface refresh.\n\n• New Zynamic Island name, launcher icon and visual identity.\n• Redesigned Settings home with a brand header, quick-access tiles and clearer navigation.\n• New colour system, refined surfaces, spacing, touch feedback and page interactions.\n• Indonesian language added as an app language. Some specialised descriptions may still fall back to English.\n• Motion Studio and Gesture Sensitivity from 0.2.0 are retained.\n• Original LSPosed package ID and System UI integration are preserved for in-place updates.\n\nThis is an unofficial community build based on the original Dynamic Island project.",
+      "zynamic_profile_feature_title":"Motion Studio, now with four profiles",
+      "zynamic_profile_feature_summary":"Cinematic, Liquid, Snappy and Soft profiles shape the motion of the whole island.",
+      "zynamic_gesture_feature_title":"Gesture control, tuned your way",
+      "zynamic_gesture_feature_summary":"Adjust the sensitivity of pulls, swipes, flicks and dismiss gestures.",
+      "zynamic_brand_feature_title":"A new identity for the island",
+      "zynamic_brand_feature_summary":"Zynamic Island arrives with a new launcher icon and a redesigned Settings experience.",
+      "brand_about_title":"About Zynamic Island",
+      "brand_about_summary":"Independent community build based on the original Dynamic Island project."
+    }
+    xml=""
+    for key,value in additions.items():
+        value=value.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;")
+        xml+=f'    <string name="{key}">{value}</string>\n'
+    replace_once(source,strings,"</resources>",xml+"</resources>")
+
+    # Indonesian is a selectable locale. Incomplete long-tail strings fall back to English.
+    locales="app/src/main/res/xml/locales_config.xml"
+    replace_once(source,locales,'    <locale android:name="en" />',
+        '    <locale android:name="en" />\n    <locale android:name="id" />')
+    partial=source/"scripts/partial-languages.txt"
+    if not partial.is_file(): raise RuntimeError("Missing partial language registry")
+    lines=partial.read_text(encoding="utf-8").splitlines()
+    if "id" not in [x.strip() for x in lines]:
+        partial.write_text(partial.read_text(encoding="utf-8").rstrip()+"\nid\n",encoding="utf-8")
+
+    id_values={
+      "xposed_description":"Zynamic Island menghadirkan kartu notifikasi langsung, profil gerakan, dan kontrol gestur untuk Android. Versi komunitas independen berbasis proyek Dynamic Island asli.",
+      "zynamic_tagline":"Bikin ponsel terasa lebih hidup.",
+      "zynamic_release_badge":"TAMPILAN BARU  •  0.3.0",
+      "zynamic_quick_access":"Akses cepat","zynamic_more":"Lainnya",
+      "changelog_title":"Apa yang baru di Zynamic Island","changelog_summary":"Lihat perubahan pada versi 0.3.0",
+      "changelog_body":"ZYNAMIC ISLAND 0.3.0\n\nPenyegaran besar identitas dan antarmuka.\n\n• Nama, ikon aplikasi, dan identitas visual baru: Zynamic Island.\n• Beranda Pengaturan didesain ulang dengan header merek, ubin akses cepat, dan navigasi lebih jelas.\n• Sistem warna, permukaan kartu, jarak, respons sentuhan, dan interaksi halaman diperbarui.\n• Bahasa Indonesia ditambahkan sebagai bahasa aplikasi. Beberapa deskripsi khusus mungkin masih tampil dalam bahasa Inggris.\n• Motion Studio dan Sensitivitas Gestur dari versi 0.2.0 tetap tersedia.\n• ID paket LSPosed dan integrasi System UI dipertahankan agar bisa diperbarui langsung.\n\nIni adalah versi komunitas tidak resmi berbasis proyek Dynamic Island asli.",
+      "zynamic_profile_feature_title":"Motion Studio dengan empat profil",
+      "zynamic_profile_feature_summary":"Profil Cinematic, Liquid, Snappy, dan Soft mengatur karakter gerakan seluruh island.",
+      "zynamic_gesture_feature_title":"Kontrol gestur sesuai kebiasaanmu",
+      "zynamic_gesture_feature_summary":"Atur sensitivitas tarikan, usapan, flick, dan gestur untuk menyembunyikan island.",
+      "zynamic_brand_feature_title":"Identitas baru untuk island",
+      "zynamic_brand_feature_summary":"Zynamic Island hadir dengan ikon aplikasi baru dan tampilan Pengaturan yang didesain ulang.",
+      "brand_about_title":"Tentang Zynamic Island",
+      "brand_about_summary":"Versi komunitas independen berbasis proyek Dynamic Island asli.",
+      "settings_hint":"Aktifkan modul untuk System UI di LSPosed. Perubahan diterapkan dalam beberapa detik.",
+      "ui_home_hint":"Pusat kendali untuk tampilan, notifikasi, dan perilaku Zynamic Island.",
+      "hub_settings":"Pengaturan",
+      "ui_notifications":"Notifikasi","ui_notifications_summary":"Kartu pemberitahuan, progres, kode, dan panggilan",
+      "ui_appearance":"Tampilan","ui_appearance_summary":"Animasi, material, bentuk, dan warna",
+      "ui_behavior":"Perilaku","ui_behavior_summary":"Gestur, visibilitas, dan interaksi",
+      "ui_performance":"Performa","ui_performance_summary":"Efek visual dan penghematan sumber daya",
+      "ui_advanced":"Lanjutan","ui_advanced_summary":"Penyaringan aplikasi, aturan, dan alat",
+      "ui_about":"Tentang","ui_about_summary":"Versi, changelog, dan kredit",
+      "hub_events":"Peristiwa sistem","hub_events_sum":"Pengisian daya, mode suara, Bluetooth, dan privasi",
+      "hub_version":"Versi","status_active":"Berjalan di System UI","status_waiting":"Menunggu System UI",
+      "ui_connected":"Modul terhubung","ui_connected_detail":"Zynamic Island aktif di proses System UI.",
+      "ui_checking_connection":"Memeriksa koneksi modul","ui_status_hint":"Status integrasi LSPosed dan System UI.",
+      "ui_connection_unknown":"Koneksi belum terkonfirmasi",
+      "status_waiting_detail":"Aktifkan modul untuk System UI di LSPosed, lalu mulai ulang System UI.",
+      "search_title":"Cari pengaturan","search_hint":"Cari pengaturan…",
+      "search_intro":"Temukan pengaturan berdasarkan nama, deskripsi, atau istilah terkait.",
+      "search_suggestions":"Saran","search_results":"Hasil (%1$d)",
+      "search_empty":"Tidak ada pengaturan yang cocok. Coba kata lain.",
+      "ui_settings_language":"Bahasa aplikasi","ui_follow_system":"Ikuti sistem",
+      "ui_language_scope":"Bahasa aplikasi dapat diubah dari pengaturan bahasa aplikasi Android.",
+      "restart_systemui":"Mulai ulang System UI",
+      "restart_systemui_sum":"Bilah status dan panel notifikasi dimulai ulang sesaat. Memerlukan akses root.",
+      "restart_systemui_confirm":"Bilah status dan panel notifikasi dimulai ulang sesaat agar modul dimuat ulang. Memerlukan akses root.",
+      "back":"Kembali","save":"Simpan","remove":"Hapus",
+      "hub_author":"Pengembang asli","hub_credits":"Kredit",
+      "hub_credits_text":"Zynamic Island adalah modifikasi komunitas independen berbasis proyek Dynamic Island asli. Tidak berafiliasi dengan atau didukung pengembang asli.",
+      "anim_title":"Animasi","desc_animation":"Cara island membuka dan menutup.",
+      "animation_speed":"Kecepatan animasi","animation_speed_format":"Kecepatan animasi: %1$d%%",
+      "animation_speed_desc":"Mengatur kecepatan island membuka, menutup, dan bergerak. 100 adalah kecepatan rancangan.",
+      "motion_profile":"Profil gerakan",
+      "motion_profile_desc":"Pilih karakter gerakan untuk seluruh spring island. Pratinjau langsung mengikuti pilihanmu.",
+      "motion_profile_cinematic":"Cinematic","motion_profile_liquid":"Liquid",
+      "motion_profile_snappy":"Snappy","motion_profile_soft":"Soft",
+      "gesture_sensitivity":"Sensitivitas gestur",
+      "gesture_sensitivity_desc":"Mengatur jarak dan kecepatan untuk menarik atau mengusap. Nilai lebih tinggi bereaksi pada gestur lebih singkat dan lambat.",
+      "gesture_sensitivity_format":"%1$d%%",
+      "transition_blur":"Buram transisi",
+      "desc_transition_blur":"Efek buram saat island membuka dan menutup. Mode otomatis mematikannya saat ponsel tersendat.",
+      "blur_mode_auto":"Otomatis (mati saat tersendat)","blur_mode_always":"Selalu aktif","blur_mode_off":"Mati",
+      "material_style":"Material kartu","material_frosted":"Kaca buram","material_classic":"Klasik",
+      "group_appearance":"Tampilan","group_timing":"Waktu","group_card":"Kartu",
+      "setting_haptics":"Umpan balik getar",
+      "setting_haptics_desc":"Getaran ringan saat island dibuka, ditutup, dan saat tombol ditekan.",
+      "always_visible_island":"Selalu tampil",
+      "always_visible_island_desc":"Pertahankan pil kosong di sekitar kamera saat tidak ada aktivitas.",
+      "swipe_up_hides":"Usap ke atas untuk menyembunyikan",
+      "swipe_up_hides_desc":"Usap pil kecil ke atas untuk menyembunyikannya.",
+      "swipe_down_opens":"Tarik ke bawah untuk membuka",
+      "swipe_down_opens_desc":"Tarik pil ke bawah untuk membuka kartu.",
+      "show_in_fullscreen":"Tampilkan di layar penuh",
+      "show_in_fullscreen_desc":"Tetap tampil saat aplikasi layar penuh menyembunyikan bilah status.",
+      "show_in_landscape":"Tampilan lanskap",
+      "setting_privacy":"Indikator penggunaan privasi",
+      "setting_privacy_desc":"Sakelar utama untuk indikator kamera, mikrofon, dan lokasi.",
+      "setting_event_charging":"Pengisian daya dan baterai lemah",
+      "setting_event_charging_desc":"Tampilkan kartu saat pengisi daya tersambung atau baterai mulai lemah.",
+      "setting_event_ringer":"Mode suara",
+      "setting_event_ringer_desc":"Tampilkan mode Senyap, Getar, atau Dering saat berubah.",
+      "setting_event_bluetooth":"Audio Bluetooth",
+      "setting_event_bluetooth_desc":"Tampilkan headphone dan speaker saat tersambung, termasuk level baterainya.",
+      "setting_progress":"Unduhan dan transfer",
+      "setting_progress_desc":"Unduhan, penyalinan berkas, dan pembaruan dengan bilah progres menjadi kartu.",
+      "setting_otp":"Kartu kode verifikasi",
+      "setting_otp_desc":"Pesan berisi kode verifikasi membuka kartu dengan tombol salin.",
+      "setting_calls":"Panggilan aplikasi","setting_heads_up":"Notifikasi di island",
+      "setting_smart_rules":"Kartu pengantaran, perjalanan, rute, dan perangkat",
+      "setting_smart_rules_desc":"Ubah notifikasi tahap perjalanan atau pengiriman menjadi kartu status.",
+      "diagnostics_title":"Diagnostik","diagnostics_refresh":"Segarkan laporan","diagnostics_copy":"Salin laporan",
+      "apps_title":"Notifikasi aplikasi","apps_choose":"Pilih aplikasi","apps_status":"%d aplikasi dipilih",
+      "tag_recommended":"Disarankan","tag_new":"BARU",
+      "recommend_about":"Yang baru","recommend_label":"Baru pada pembaruan ini"
+    }
+    id_xml='<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
+    for key,value in id_values.items():
+        safe=value.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;")
+        id_xml+=f'    <string name="{key}">{safe}</string>\n'
+    id_xml+="</resources>\n"
+    id_file=source/"app/src/main/res/values-id/strings.xml"
+    id_file.parent.mkdir(parents=True,exist_ok=True)
+    id_file.write_text(id_xml,encoding="utf-8")
+
+    # Replace adaptive launcher art with the new Zynamic artwork packaged in the recipe repository.
+    icon_source=recipe/"assets/zynamic_brand.webp"
+    if not icon_source.is_file(): raise RuntimeError("Generated Zynamic launcher artwork is missing")
+    icon_target=source/"app/src/main/res/drawable-nodpi/zynamic_brand.webp"
+    icon_target.parent.mkdir(parents=True,exist_ok=True)
+    shutil.copyfile(icon_source,icon_target)
+    replace_once(source,"app/src/main/res/mipmap-anydpi/ic_launcher.xml",
+        '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
+        '    <background android:drawable="@drawable/ic_launcher_background"/>\n'
+        '    <foreground android:drawable="@drawable/ic_launcher_foreground"/>\n'
+        '    <monochrome android:drawable="@drawable/ic_launcher_monochrome"/>\n'
+        '</adaptive-icon>',
+        '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
+        '    <background android:drawable="@drawable/ic_launcher_background"/>\n'
+        '    <foreground android:drawable="@drawable/zynamic_brand"/>\n'
+        '    <monochrome android:drawable="@drawable/zynamic_monochrome"/>\n'
+        '</adaptive-icon>')
+    (source/"app/src/main/res/drawable/ic_launcher_background.xml").write_text(
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        '<shape xmlns:android="http://schemas.android.com/apk/res/android">\n'
+        '    <gradient android:angle="315" android:startColor="#080A16" android:endColor="#21133A"/>\n'
+        '</shape>\n',encoding="utf-8")
+    (source/"app/src/main/res/drawable/zynamic_monochrome.xml").write_text(
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">\n'
+        '    <path android:fillColor="#FFFFFFFF" android:pathData="M20,40 C20,34 25,29 31,29 H77 C83,29 88,34 88,40 V62 C88,68 83,73 77,73 H31 C25,73 20,68 20,62 Z"/>\n'
+        '    <path android:fillColor="#FFFFFFFF" android:pathData="M78,48 a6,6 0 1,0 0,12 a6,6 0 1,0 0,-12"/>\n'
+        '</vector>\n',encoding="utf-8")
+
+    # Zynamic visual system and branded home header.
+    oneui="app/src/main/java/dev/android/dynamicisland/settings/OneUi.java"
+    replace_once(source,oneui,
+        "        background = dark ? 0xff000000 : 0xfff3f3f6;\n"
+        "        cardColor = dark ? 0xff171719 : 0xffffffff;\n"
+        "        textColor = dark ? 0xfffafafa : 0xff111114;\n"
+        "        muted = dark ? 0xff9a9aa2 : 0xff75757d;\n"
+        "        accent = dark ? 0xff5ea3ff : 0xff0a6cff;\n"
+        "        divider = dark ? 0xff26262a : 0xffececf0;\n"
+        "        good = dark ? 0xff4fd18b : 0xff1a9e5a;\n"
+        "        warn = dark ? 0xffffb44f : 0xffd97a00;",
+        "        background = dark ? 0xff0b0d17 : 0xfff3f1fa;\n"
+        "        cardColor = dark ? 0xff171a29 : 0xffffffff;\n"
+        "        textColor = dark ? 0xfff7f5ff : 0xff191625;\n"
+        "        muted = dark ? 0xffaaa7b9 : 0xff777386;\n"
+        "        accent = dark ? 0xffb69aff : 0xff6b4ce6;\n"
+        "        divider = dark ? 0xff2b2d40 : 0xffe8e3f2;\n"
+        "        good = dark ? 0xff58d6ba : 0xff138c76;\n"
+        "        warn = dark ? 0xffffb36b : 0xffc56a1a;")
+    replace_once(source,oneui,"    void pageHeader(LinearLayout page, CharSequence title, Runnable back) {",
+        "    /** Large brand panel anchoring the Zynamic Settings home. */\n"
+        "    void brandHeader(LinearLayout page, CharSequence tagline, CharSequence releaseBadge) {\n"
+        "        LinearLayout shell=new LinearLayout(ctx); shell.setGravity(Gravity.CENTER_VERTICAL);\n"
+        "        shell.setPadding(dp(18),dp(18),dp(16),dp(18));\n"
+        "        GradientDrawable surface=new GradientDrawable(GradientDrawable.Orientation.TL_BR,\n"
+        "                dark?new int[]{0xff29234b,0xff15192c,0xff102b3b}:new int[]{0xffece5ff,0xffe6edff,0xffe2f4f6});\n"
+        "        surface.setCornerRadius(dp(28)); shell.setBackground(surface); shell.setClipToOutline(true);\n"
+        "        android.widget.ImageView icon=new android.widget.ImageView(ctx);\n"
+        "        icon.setImageResource(R.mipmap.ic_launcher); icon.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);\n"
+        "        icon.setBackground(round(dark?0x44ffffff:0x88ffffff,dp(20))); icon.setClipToOutline(true);\n"
+        "        LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(dp(68),dp(68)); ip.rightMargin=dp(14); shell.addView(icon,ip);\n"
+        "        LinearLayout copy=new LinearLayout(ctx); copy.setOrientation(LinearLayout.VERTICAL);\n"
+        "        TextView name=text(ctx.getString(R.string.app_name),25,dark?0xffffffff:0xff211a3b);\n"
+        "        name.setTypeface(Typeface.create(\"sans-serif-medium\",Typeface.NORMAL)); copy.addView(name);\n"
+        "        TextView sub=text(tagline,13,dark?0xffd7d3ec:0xff625c78); sub.setMaxLines(2);\n"
+        "        sub.setPadding(0,dp(3),0,dp(8)); copy.addView(sub); copy.addView(tagPill(releaseBadge,0xffff617b));\n"
+        "        shell.addView(copy,new LinearLayout.LayoutParams(0,-2,1));\n"
+        "        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2); p.topMargin=dp(12); p.bottomMargin=dp(4); page.addView(shell,p);\n"
+        "    }\n\n"
+        "    void pageHeader(LinearLayout page, CharSequence title, Runnable back) {")
+    replace_once(source,oneui,"    void note(LinearLayout page, CharSequence content) {",
+        "    LinearLayout tileRow(LinearLayout page) {\n"
+        "        LinearLayout row=new LinearLayout(ctx); row.setOrientation(LinearLayout.HORIZONTAL); row.setGravity(Gravity.CENTER_VERTICAL);\n"
+        "        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2); p.topMargin=dp(9); page.addView(row,p); return row;\n"
+        "    }\n\n"
+        "    /** Two-column quick-access tile with scale and haptic feedback. */\n"
+        "    void tile(LinearLayout row,int iconResource,CharSequence title,CharSequence summary,Runnable action) {\n"
+        "        LinearLayout tile=new LinearLayout(ctx); tile.setOrientation(LinearLayout.VERTICAL);\n"
+        "        tile.setGravity(Gravity.START); tile.setPadding(dp(15),dp(15),dp(13),dp(14)); tile.setMinimumHeight(dp(142));\n"
+        "        tile.setClipToOutline(true); tile.setForeground(ripple()); tile.setBackground(round(dark?0xff191c2d:0xffffffff,dp(22))); tile.setElevation(dp(1));\n"
+        "        android.widget.ImageView icon=new android.widget.ImageView(ctx); icon.setImageResource(iconResource);\n"
+        "        icon.setScaleType(android.widget.ImageView.ScaleType.CENTER); icon.setImageTintList(ColorStateList.valueOf(accent));\n"
+        "        icon.setBackground(round(dark?0x332a2450:0x1a7657eb,dp(13))); tile.addView(icon,new LinearLayout.LayoutParams(dp(38),dp(38)));\n"
+        "        TextView heading=text(title,15,textColor); heading.setTypeface(Typeface.create(\"sans-serif-medium\",Typeface.NORMAL));\n"
+        "        heading.setPadding(0,dp(11),0,dp(2)); tile.addView(heading);\n"
+        "        TextView detail=text(summary,12,muted); detail.setMaxLines(2); detail.setEllipsize(TextUtils.TruncateAt.END); tile.addView(detail);\n"
+        "        tile.setContentDescription(title+\": \"+summary); tile.setOnClickListener(v->{pressFeedback(v);action.run();});\n"
+        "        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1); p.leftMargin=dp(4); p.rightMargin=dp(4); row.addView(tile,p);\n"
+        "    }\n\n"
+        "    private void pressFeedback(View view) {\n"
+        "        view.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP); view.animate().cancel();\n"
+        "        view.animate().scaleX(0.975f).scaleY(0.975f).setDuration(70).withEndAction(()->\n"
+        "                view.animate().scaleX(1f).scaleY(1f).setDuration(130).start()).start();\n"
+        "    }\n\n"
+        "    void note(LinearLayout page, CharSequence content) {")
+    replace_once(source,oneui,"        bar.setOnClickListener(v->open.run());",
+        "        bar.setOnClickListener(v->{pressFeedback(v);open.run();});")
+    replace_once(source,oneui,"            box.setOnClickListener(v -> action.run());",
+        "            box.setOnClickListener(v -> { pressFeedback(box); action.run(); });")
+    replace_once(source,oneui,"        box.setOnClickListener(v -> sw.toggle());",
+        "        box.setOnClickListener(v -> { pressFeedback(box); sw.toggle(); });")
+    replace_once(source,oneui,
+        "                for (int k = 0; k < dots.length; k++) dots[k].set(k == index);\n"
+        "                onSelect.accept(index);",
+        "                pressFeedback(row);\n"
+        "                for (int k = 0; k < dots.length; k++) dots[k].set(k == index);\n"
+        "                onSelect.accept(index);")
+
+    activity="app/src/main/java/dev/android/dynamicisland/settings/SettingsActivity.java"
+    old_hub=(
+      "    private void hub() {\n"
+      "        ui.title(page, getString(R.string.app_name), getString(R.string.ui_home_hint), 28);\n"
+      "        ui.searchEntry(page,search::launch);\n"
+      "        recommendations.addTo(page);\n"
+      "        statusHero = ui.hero(page);\n"
+      "        ui.setHero(statusHero, false, getString(R.string.ui_checking_connection), getString(R.string.ui_status_hint));\n"
+      "        statusNonce = Diagnostics.requestStatus(this);\n"
+      "        statusRequested = SystemClock.elapsedRealtime();\n"
+      "        statusHandler.post(statusPoll);\n"
+      "        ui.category(page, getString(R.string.hub_settings));\n"
+      "        LinearLayout main = ui.card(page);\n"
+      "        ui.linkRow(main, getString(R.string.ui_notifications), getString(R.string.ui_notifications_summary), () -> open(this::notificationsPage));\n"
+      "        ui.linkRow(main, getString(R.string.ui_appearance), getString(R.string.ui_appearance_summary), () -> open(this::displayPage));\n"
+      "        ui.linkRow(main, getString(R.string.ui_behavior), getString(R.string.ui_behavior_summary), () -> open(this::behaviorPage));\n"
+      "        ui.linkRow(main, getString(R.string.ui_performance), getString(R.string.ui_performance_summary), () -> open(this::performancePage));\n"
+      "        ui.linkRow(main, getString(R.string.ui_advanced), getString(R.string.ui_advanced_summary), () -> open(this::advancedPage));\n"
+      "        ui.linkRow(main, getString(R.string.ui_about), getString(R.string.ui_about_summary), () -> open(this::aboutPage));\n"
+      "        LinearLayout restart = ui.card(page);\n"
+      "        ui.valueRow(restart, getString(R.string.ui_settings_language), languageLabel(), this::openLanguageSettings);\n"
+      "        ui.actionRow(restart, getString(R.string.restart_systemui), getString(R.string.restart_systemui_sum), this::confirmRestart);\n"
+      "        ui.note(page, getString(R.string.ui_language_scope));\n"
+      "    }")
+    new_hub=(
+      "    private void hub() {\n"
+      "        ui.brandHeader(page,getString(R.string.zynamic_tagline),getString(R.string.zynamic_release_badge));\n"
+      "        ui.searchEntry(page,search::launch);\n"
+      "        statusHero=ui.hero(page);\n"
+      "        ui.setHero(statusHero,false,getString(R.string.ui_checking_connection),getString(R.string.ui_status_hint));\n"
+      "        statusNonce=Diagnostics.requestStatus(this); statusRequested=SystemClock.elapsedRealtime(); statusHandler.post(statusPoll);\n"
+      "        recommendations.addTo(page);\n"
+      "        ui.category(page,getString(R.string.zynamic_quick_access));\n"
+      "        LinearLayout rowOne=ui.tileRow(page);\n"
+      "        ui.tile(rowOne,android.R.drawable.ic_menu_agenda,getString(R.string.ui_notifications),getString(R.string.ui_notifications_summary),()->open(this::notificationsPage));\n"
+      "        ui.tile(rowOne,android.R.drawable.ic_menu_gallery,getString(R.string.ui_appearance),getString(R.string.ui_appearance_summary),()->open(this::displayPage));\n"
+      "        LinearLayout rowTwo=ui.tileRow(page);\n"
+      "        ui.tile(rowTwo,android.R.drawable.ic_menu_view,getString(R.string.ui_behavior),getString(R.string.ui_behavior_summary),()->open(this::behaviorPage));\n"
+      "        ui.tile(rowTwo,android.R.drawable.ic_menu_manage,getString(R.string.ui_performance),getString(R.string.ui_performance_summary),()->open(this::performancePage));\n"
+      "        LinearLayout rowThree=ui.tileRow(page);\n"
+      "        ui.tile(rowThree,android.R.drawable.ic_menu_recent_history,getString(R.string.hub_events),getString(R.string.hub_events_sum),()->open(this::eventsPage));\n"
+      "        ui.tile(rowThree,android.R.drawable.ic_menu_preferences,getString(R.string.ui_advanced),getString(R.string.ui_advanced_summary),()->open(this::advancedPage));\n"
+      "        ui.category(page,getString(R.string.zynamic_more));\n"
+      "        LinearLayout more=ui.card(page);\n"
+      "        ui.linkRow(more,getString(R.string.ui_about),getString(R.string.ui_about_summary),()->open(this::aboutPage));\n"
+      "        LinearLayout tools=ui.card(page);\n"
+      "        ui.valueRow(tools,getString(R.string.ui_settings_language),languageLabel(),this::openLanguageSettings);\n"
+      "        ui.actionRow(tools,getString(R.string.changelog_title),getString(R.string.changelog_summary),this::showChangelog);\n"
+      "        ui.actionRow(tools,getString(R.string.restart_systemui),getString(R.string.restart_systemui_sum),this::confirmRestart);\n"
+      "        ui.note(page,getString(R.string.ui_language_scope));\n"
+      "    }")
+    replace_once(source,activity,old_hub,new_hub)
+    replace_once(source,activity,
+        '        ui.actionRow(information, getString(R.string.hub_version), "Dynamic Island " + version(), null);',
+        '        ui.actionRow(information, getString(R.string.hub_version), getString(R.string.app_name) + " " + version(), null);\n'
+        '        ui.actionRow(information,getString(R.string.changelog_title),getString(R.string.changelog_summary),this::showChangelog);\n'
+        '        ui.actionRow(information,getString(R.string.brand_about_title),getString(R.string.brand_about_summary),null);')
+    replace_once(source,activity,"    private String languageLabel() {",
+        "    private void showChangelog() {\n"
+        "        new AlertDialog.Builder(this).setTitle(R.string.changelog_title).setMessage(R.string.changelog_body)\n"
+        "                .setPositiveButton(android.R.string.ok,null).show();\n"
+        "    }\n\n"
+        "    private String languageLabel() {")
+
+    highlights="app/src/main/java/dev/android/dynamicisland/settings/ReleaseHighlights.java"
+    replace_once(source,highlights,
+        '    private static final List<Release> RELEASES=List.of(\n            new Release("0.1.14",List.of(',
+        '    private static final List<Release> RELEASES=List.of(\n'
+        '            new Release("0.3.0",List.of(\n'
+        '                    new Feature("motion-studio",R.string.zynamic_profile_feature_title,R.string.zynamic_profile_feature_summary,Art.MOTION,\n'
+        '                            SettingsSearchCatalog.Route.APPEARANCE,R.string.motion_profile),\n'
+        '                    new Feature("gesture-sensitivity",R.string.zynamic_gesture_feature_title,R.string.zynamic_gesture_feature_summary,Art.SWIPE,\n'
+        '                            SettingsSearchCatalog.Route.BEHAVIOR,R.string.gesture_sensitivity),\n'
+        '                    new Feature("new-identity",R.string.zynamic_brand_feature_title,R.string.zynamic_brand_feature_summary,Art.PALETTE,\n'
+        '                            SettingsSearchCatalog.Route.ABOUT,0))),\n'
+        '            new Release("0.1.14",List.of(')
+    replace_once(source,highlights,
+        '            if(version.equals(release.family()) || version.startsWith(release.family()+"-")\n'
+        '                    || version.startsWith(release.family()+"+")) return release;',
+        '            if(version.equals(release.family()) || version.startsWith(release.family()+"-")\n'
+        '                    || version.startsWith(release.family()+"+") || version.startsWith(release.family()+" ")) return release;')
+
+    brand=source/"app/src/main/java/dev/android/dynamicisland/settings/ZynamicBrand.java"
+    brand.write_text(
+        'package dev.android.dynamicisland.settings;\n\n'
+        '/** Public identity metadata for the Zynamic Island community release. */\n'
+        'public final class ZynamicBrand {\n'
+        '    public static final String NAME="Zynamic Island";\n'
+        '    public static final String VERSION="0.3.0";\n'
+        '    public static final String VERSION_NAME="0.3.0 Zynamic Island";\n'
+        '    public static final String APPLICATION_ID="dev.android.dynamicisland";\n'
+        '    private ZynamicBrand() { }\n'
+        '}\n',encoding="utf-8")
+    test=source/"app/src/test/java/dev/android/dynamicisland/settings/ZynamicBrandingTest.java"
+    test.parent.mkdir(parents=True,exist_ok=True)
+    test.write_text(
+        'package dev.android.dynamicisland.settings;\n\n'
+        'import static org.junit.Assert.assertEquals;\n'
+        'import org.junit.Test;\n\n'
+        'public class ZynamicBrandingTest {\n'
+        '    @Test public void brandingAndPackageIdentityStayStableForInPlaceUpdates() {\n'
+        '        assertEquals("Zynamic Island",ZynamicBrand.NAME);\n'
+        '        assertEquals("0.3.0",ZynamicBrand.VERSION);\n'
+        '        assertEquals("0.3.0 Zynamic Island",ZynamicBrand.VERSION_NAME);\n'
+        '        assertEquals("dev.android.dynamicisland",ZynamicBrand.APPLICATION_ID);\n'
+        '    }\n'
+        '}\n',encoding="utf-8")
+
+    notes=source/"docs/release-notes/0.3.0-zynamic-island.md"
+    notes.parent.mkdir(parents=True,exist_ok=True)
+    notes.write_text(
+        "# Zynamic Island 0.3.0\n\n"
+        "**A full identity and Settings interface refresh.**\n\n"
+        "## New\n"
+        "- Zynamic Island name, new adaptive launcher artwork and app branding.\n"
+        "- Rebuilt Settings home with branded header, quick-access tile grid and clearer hierarchy.\n"
+        "- Updated dark/light colours, card surfaces, spacing, touch animations and haptic response.\n"
+        "- Added Indonesian as a selectable app language; untranslated specialist strings fall back to English.\n"
+        "- Added an in-app changelog and version-specific release highlights.\n"
+        "## Kept\n"
+        "- Motion Studio profiles, Gesture Sensitivity, live preview and existing activity types.\n"
+        "- Original application ID and LSPosed/System UI integration for in-place updates.\n"
+        "## Identity\n"
+        "Unofficial community rebrand based on Dynamic Island by sampple-korea. Not affiliated with or endorsed by the original developer. Upstream licence and credit are retained.\n",
+        encoding="utf-8")
+    manifest=ET.parse(source/"app/src/main/AndroidManifest.xml").getroot()
+    app=manifest.find("application")
+    if app is None or app.get("{http://schemas.android.com/apk/res/android}icon")!="@mipmap/ic_launcher":
+        raise RuntimeError("Adaptive launcher icon is not wired in the manifest")
+    if not icon_target.is_file() or icon_target.stat().st_size<4096:
+        raise RuntimeError("Zynamic launcher artwork was not copied correctly")
+
+def main() -> int:
+    parser=argparse.ArgumentParser()
+    parser.add_argument("source",type=Path,help="Pinned upstream Android project root")
+    args=parser.parse_args()
+    source=args.source.resolve()
+    recipe=Path(__file__).resolve().parent.parent
+    if not (source/"app/build.gradle").is_file(): parser.error(f"{source} is not an Android project root")
+    try: apply(source,recipe)
+    except (OSError,RuntimeError) as error:
+        print(f"ERROR: {error}",file=sys.stderr); return 1
+    print("Applied Zynamic Island 0.3.0 branding, Indonesian locale and Settings redesign.")
+    return 0
+
+if __name__=="__main__":
+    raise SystemExit(main())
