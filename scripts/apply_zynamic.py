@@ -491,6 +491,7 @@ def apply(source: Path, recipe: Path) -> None:
         "- Zynamic Island name, new adaptive launcher artwork and app branding.\n"
         "- Rebuilt Settings home with branded header, quick-access tile grid and clearer hierarchy.\n"
         "- Updated dark/light colours, card surfaces, spacing, touch animations and haptic response.\n"
+        "- Added slide-and-fade navigation between Settings pages; routine preference refreshes stay still.\n"
         "- Added Indonesian as a selectable app language; untranslated specialist strings fall back to English.\n"
         "- Added an in-app changelog and version-specific release highlights.\n"
         "## Kept\n"
@@ -503,8 +504,14 @@ def apply(source: Path, recipe: Path) -> None:
     app=manifest.find("application")
     if app is None or app.get("{http://schemas.android.com/apk/res/android}icon")!="@mipmap/ic_launcher":
         raise RuntimeError("Adaptive launcher icon is not wired in the manifest")
-    if not icon_target.is_file() or icon_target.stat().st_size<4096:
-        raise RuntimeError("Zynamic launcher artwork was not copied correctly")
+    foreground=source/"app/src/main/res/drawable/zynamic_foreground.xml"
+    monochrome=source/"app/src/main/res/drawable/zynamic_monochrome.xml"
+    if not foreground.is_file() or not monochrome.is_file():
+        raise RuntimeError("Zynamic adaptive vector artwork was not generated")
+    if foreground.stat().st_size<500 or monochrome.stat().st_size<300:
+        raise RuntimeError("Zynamic vector artwork looks incomplete")
+    ET.parse(foreground)
+    ET.parse(monochrome)
 
 def main() -> int:
     parser=argparse.ArgumentParser()
