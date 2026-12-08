@@ -1,15 +1,15 @@
-name: Build Zynamic Island 1.0.0
+name: Build Zynamic Island 1.1.0
 
 on:
   push:
-    branches: [main, zynamic-1.0.0]
+    branches: [main, zynamic-1.1.0]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: zynamic-100-${{ github.sha }}
+  group: zynamic-110-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -29,6 +29,15 @@ jobs:
           path: upstream
           persist-credentials: false
 
+      - name: Prepare persistent debug signing cache
+        run: mkdir -p ~/.android
+
+      - name: Restore persistent debug keystore
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: zynamic-debug-keystore-v1
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
@@ -44,8 +53,11 @@ jobs:
       - name: Apply 0.2.0 Motion Studio foundation
         run: python3 scripts/apply_motion_studio.py upstream
 
-      - name: Apply Zynamic Island 1.0.0 standalone namespace and live iMotion runtime
+      - name: Apply Zynamic Island 1.1.0 standalone namespace and live iMotion runtime
         run: python3 scripts/apply_zynamic.py upstream
+
+      - name: Apply Zynamic Island 1.1.0 floating navigation and Experimental Lab
+        run: python3 scripts/apply_experimental_ui.py upstream
 
       - name: Install Android SDK packages
         run: |
@@ -68,6 +80,7 @@ jobs:
           --tests com.avolu.zynamicisland.island.graphics.CinematicMotionProfileTest
           --tests com.avolu.zynamicisland.island.view.CinematicBehaviorTest
           --tests com.avolu.zynamicisland.settings.ZynamicBrandingTest
+          --tests com.avolu.zynamicisland.settings.ExperimentalLabCatalogTest
 
       - name: Build APKs
         working-directory: upstream
@@ -90,8 +103,8 @@ jobs:
         working-directory: upstream
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/ZynamicIsland-1.0.0-debug.apk
-          cp app/build/outputs/apk/release/app-release-unsigned.apk dist/ZynamicIsland-1.0.0-unsigned.apk
+          cp app/build/outputs/apk/debug/app-debug.apk dist/ZynamicIsland-1.1.0-debug.apk
+          cp app/build/outputs/apk/release/app-release-unsigned.apk dist/ZynamicIsland-1.1.0-unsigned.apk
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
           ls -lh dist
 
@@ -99,7 +112,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ZynamicIsland-1.0.0
+          name: ZynamicIsland-1.1.0
           path: |
             upstream/dist/
             upstream/app/build/reports/tests/testReleaseUnitTest/
