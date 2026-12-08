@@ -13,12 +13,13 @@ A standalone Android / LSPosed island module based on the open-source Dynamic Is
 
 ## Update compatibility
 
-The application ID and signing identity are important for Android in-place updates.
+The application ID remains com.avolu.zynamicisland and versionCode is incremented to 129, so Android treats 1.1.0 as an upgrade candidate. Android also requires the APK signing certificate to match.
 
-- The application ID remains com.avolu.zynamicisland and the versionCode is incremented to 129.
-- GitHub Actions now caches the generated debug keystore so subsequent debug builds use the same signing certificate. The cache is branch-scoped and can be evicted by GitHub.
-- The 1.0.0 debug APK was built before a persistent signing keystore was configured. Its temporary runner key is not available to this workflow. An existing 1.0.0 debug installation may therefore need a one-time reinstall of 1.1.0. After installing 1.1.0, later builds can be installed over it without uninstalling while the signing cache remains available.
-- The unsigned release APK still requires signing with your own stable keystore before installation.
+The 1.0.0 debug APK was built with a temporary hosted-runner key. Its private key is unavailable, so an installed 1.0.0 debug copy may require a one-time uninstall before moving to a persistent key.
+
+For reliable updates after 1.1.0, configure the GitHub Actions repository secret ZYNAMIC_DEBUG_KEYSTORE_B64 with a base64-encoded Android debug keystore. The workflow imports it as the debug signing key on each build. Do not publish or commit the keystore. Without this secret, hosted runners generate temporary keys and a later APK may not install over the previous one.
+
+The unsigned release APK still requires signing with your own stable keystore before installation.
 
 ## Install
 
