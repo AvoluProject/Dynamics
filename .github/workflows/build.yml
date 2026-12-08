@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: dynamics-020-${{ github.ref }}
+  group: dynamics-020-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
