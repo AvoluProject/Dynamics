@@ -22,6 +22,7 @@ public class CinematicMotionProfileTest {
     @Test
     public void retargetingPreservesVelocityForContinuousTransitions() {
         Spring spring = new Spring(0.0f, Motion.PILL_GROW.response, Motion.PILL_GROW.damping);
+        spring.setValueThreshold(0.0001f); // keep the short opening sample alive long enough to inspect its velocity
         spring.animateTo(1.0f);
         for (int frame = 0; frame < 8; frame++) spring.step(1.0f / 60.0f);
         float velocityBeforeRetarget = spring.velocity();
