@@ -36,7 +36,7 @@ def apply(source: Path, recipe: Path) -> None:
         '<string name="xposed_description">Unofficial community build inspired by iOS 27. Brings Dynamic Island-style live cards to Samsung One UI.</string>',
         '<string name="xposed_description">Zynamic Island brings live notification cards, motion profiles and gesture controls to Android. Independent community build based on the original Dynamic Island project.</string>')
     replace_once(source,strings,
-        '<string name="unofficial_summary" translatable="false">Independent 0.2.0 Cinematic community version based on the original project by sampple-korea.</string>',
+        '<string name="unofficial_summary" translatable="false">Independent 0.2.0 Cinematic community version based on the original project by sampple-korea. Not affiliated with or endorsed by the original developer.</string>',
         '<string name="unofficial_summary" translatable="false">Zynamic Island 0.3.0 is an independent community rebrand based on Dynamic Island by sampple-korea. It is not affiliated with or endorsed by the original developer.</string>')
 
     additions={
