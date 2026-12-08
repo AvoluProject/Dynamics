@@ -8,7 +8,7 @@ android="{http://schemas.android.com/apk/res/android}"
 required=[
  root/"app/src/main/res/values-id/strings.xml",
  root/"app/src/main/res/mipmap-anydpi/ic_launcher.xml",
- root/"app/src/main/res/drawable-nodpi/zynamic_brand.webp",
+ root/"app/src/main/res/drawable/zynamic_foreground.xml",\n root/"app/src/main/res/drawable/zynamic_monochrome.xml",
  root/"app/src/main/java/dev/android/dynamicisland/settings/ZynamicBrand.java",
  root/"docs/release-notes/0.3.0-zynamic-island.md",
 ]
@@ -21,6 +21,9 @@ locales=ET.parse(root/"app/src/main/res/xml/locales_config.xml").getroot()
 if not any(x.get(android+"name")=="id" for x in locales.findall("locale")): raise SystemExit("Indonesian locale is not registered")
 icon=ET.parse(root/"app/src/main/res/mipmap-anydpi/ic_launcher.xml").getroot()
 foreground=icon.find("foreground")
-if foreground is None or foreground.get(android+"drawable")!="@drawable/zynamic_brand": raise SystemExit("Adaptive icon does not use Zynamic artwork")
-if (root/"app/src/main/res/drawable-nodpi/zynamic_brand.webp").stat().st_size<4096: raise SystemExit("Launcher art looks incomplete")
+if foreground is None or foreground.get(android+"drawable")!="@drawable/zynamic_foreground": raise SystemExit("Adaptive icon does not use Zynamic artwork")
+foreground_vector=ET.parse(root/"app/src/main/res/drawable/zynamic_foreground.xml").getroot()
+if foreground_vector.tag!="vector" or not foreground_vector.findall("path"): raise SystemExit("Zynamic vector artwork is empty")
+mono_vector=ET.parse(root/"app/src/main/res/drawable/zynamic_monochrome.xml").getroot()
+if mono_vector.tag!="vector" or not mono_vector.findall("path"): raise SystemExit("Zynamic monochrome artwork is empty")
 print("Zynamic Island brand, adaptive icon and Indonesian locale: OK")
