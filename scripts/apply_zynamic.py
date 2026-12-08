@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply Zynamic Island 0.3.0 identity, Indonesian locale and Settings redesign."""
+"""Build the standalone Zynamic Island 1.0.0 package and activate its iOS-style renderer."""
 from __future__ import annotations
 import argparse, shutil, sys
 from pathlib import Path
@@ -23,10 +23,10 @@ def replace_all(root: Path, rel: str, old: str, new: str) -> None:
 
 def apply(source: Path, recipe: Path) -> None:
     # Version update, preserving applicationId and Xposed scope.
-    replace_once(source,"app/build.gradle","versionCode 126","versionCode 127")
+    replace_once(source,"app/build.gradle","versionCode 126","versionCode 128")
     replace_once(source,"app/build.gradle",
         "versionName providers.gradleProperty('localVersionName').getOrElse('0.2.0 Cinematic')",
-        "versionName providers.gradleProperty('localVersionName').getOrElse('0.3.0 Zynamic Island')")
+        "versionName providers.gradleProperty('localVersionName').getOrElse('1.0.0 Zynamic Island')")
 
     strings="app/src/main/res/values/strings.xml"
     replace_once(source,strings,
@@ -37,16 +37,16 @@ def apply(source: Path, recipe: Path) -> None:
         '<string name="xposed_description">Zynamic Island brings live notification cards, motion profiles and gesture controls to Android. Independent community build based on the original Dynamic Island project.</string>')
     replace_once(source,strings,
         '<string name="unofficial_summary" translatable="false">Independent 0.2.0 Cinematic community version based on the original project by sampple-korea. Not affiliated with or endorsed by the original developer.</string>',
-        '<string name="unofficial_summary" translatable="false">Zynamic Island 0.3.0 is an independent community rebrand based on Dynamic Island by sampple-korea. It is not affiliated with or endorsed by the original developer.</string>')
+        '<string name="unofficial_summary" translatable="false">Zynamic Island 1.0.0 is an independent community rebrand based on Dynamic Island by sampple-korea. It is not affiliated with or endorsed by the original developer.</string>')
 
     additions={
       "zynamic_tagline":"Your phone, a little more alive.",
-      "zynamic_release_badge":"NEW LOOK  •  0.3.0",
+      "zynamic_release_badge":"NEW LOOK  •  1.0.0",
       "zynamic_quick_access":"Quick access",
       "zynamic_more":"More",
       "changelog_title":"What’s new in Zynamic Island",
-      "changelog_summary":"See what changed in version 0.3.0",
-      "changelog_body":"ZYNAMIC ISLAND 0.3.0\n\nA complete identity and interface refresh.\n\n• New Zynamic Island name, launcher icon and visual identity.\n• Redesigned Settings home with a brand header, quick-access tiles and clearer navigation.\n• New colour system, refined surfaces, spacing, touch feedback and page interactions.\n• Indonesian language added as an app language. Some specialised descriptions may still fall back to English.\n• Motion Studio and Gesture Sensitivity from 0.2.0 are retained.\n• Original LSPosed package ID and System UI integration are preserved for in-place updates.\n\nThis is an unofficial community build based on the original Dynamic Island project.",
+      "changelog_summary":"See what changed in version 1.0.0",
+      "changelog_body":"ZYNAMIC ISLAND 1.0.0\n\nA complete identity and interface refresh.\n\n• New Zynamic Island name, launcher icon and visual identity.\n• Redesigned Settings home with a brand header, quick-access tiles and clearer navigation.\n• New colour system, refined surfaces, spacing, touch feedback and page interactions.\n• Indonesian language added as an app language. Some specialised descriptions may still fall back to English.\n• Motion Studio and Gesture Sensitivity from 0.2.0 are retained.\n• Original LSPosed package ID and System UI integration are preserved for in-place updates.\n\nThis is an unofficial community build based on the original Dynamic Island project.",
       "zynamic_profile_feature_title":"Motion Studio, now with four profiles",
       "zynamic_profile_feature_summary":"Cinematic, Liquid, Snappy and Soft profiles shape the motion of the whole island.",
       "zynamic_gesture_feature_title":"Gesture control, tuned your way",
@@ -66,10 +66,10 @@ def apply(source: Path, recipe: Path) -> None:
     translated = {
       "values-ja": {
         "zynamic_tagline":"スマートフォンを、もっと生き生きと。",
-        "zynamic_release_badge":"新デザイン  •  0.3.0",
+        "zynamic_release_badge":"新デザイン  •  1.0.0",
         "zynamic_quick_access":"クイックアクセス","zynamic_more":"その他",
-        "changelog_title":"Zynamic Island の新機能","changelog_summary":"バージョン 0.3.0 の変更点を見る",
-        "changelog_body":"ZYNAMIC ISLAND 0.3.0\\n\\nブランドとインターフェースを全面刷新しました。\\n\\n• アプリ名、ランチャーアイコン、ビジュアルアイデンティティを一新。\\n• ブランドヘッダー、クイックアクセス、分かりやすいナビゲーションを備えた設定画面。\\n• ダーク／ライト配色、カード、余白、タッチフィードバックを更新。\\n• アプリ言語としてインドネシア語を追加。未翻訳の詳細説明は英語で表示されます。\\n• 0.2.0 の Motion Studio とジェスチャー感度は引き続き利用可能。\\n• LSPosed のパッケージ ID と System UI 連携を維持し、既存アプリを直接更新できます。",
+        "changelog_title":"Zynamic Island の新機能","changelog_summary":"バージョン 1.0.0 の変更点を見る",
+        "changelog_body":"ZYNAMIC ISLAND 1.0.0\\n\\nブランドとインターフェースを全面刷新しました。\\n\\n• アプリ名、ランチャーアイコン、ビジュアルアイデンティティを一新。\\n• ブランドヘッダー、クイックアクセス、分かりやすいナビゲーションを備えた設定画面。\\n• ダーク／ライト配色、カード、余白、タッチフィードバックを更新。\\n• アプリ言語としてインドネシア語を追加。未翻訳の詳細説明は英語で表示されます。\\n• 0.2.0 の Motion Studio とジェスチャー感度は引き続き利用可能。\\n• LSPosed のパッケージ ID と System UI 連携を維持し、既存アプリを直接更新できます。",
         "zynamic_profile_feature_title":"4 つのプロファイルを備えた Motion Studio",
         "zynamic_profile_feature_summary":"Cinematic、Liquid、Snappy、Soft が島全体の動きを調整します。",
         "zynamic_gesture_feature_title":"好みに合わせてジェスチャーを調整",
@@ -81,10 +81,10 @@ def apply(source: Path, recipe: Path) -> None:
       },
       "values-ko": {
         "zynamic_tagline":"휴대폰을 조금 더 생동감 있게.",
-        "zynamic_release_badge":"새로운 디자인  •  0.3.0",
+        "zynamic_release_badge":"새로운 디자인  •  1.0.0",
         "zynamic_quick_access":"빠른 실행","zynamic_more":"더 보기",
-        "changelog_title":"Zynamic Island의 새로운 기능","changelog_summary":"버전 0.3.0 변경 사항 보기",
-        "changelog_body":"ZYNAMIC ISLAND 0.3.0\\n\\n브랜드와 인터페이스를 전면 새롭게 바꿨습니다.\\n\\n• Zynamic Island 이름, 런처 아이콘, 시각적 정체성 변경.\\n• 브랜드 헤더, 빠른 실행 타일, 간결한 탐색을 갖춘 설정 홈 재설계.\\n• 다크/라이트 색상, 카드 표면, 간격, 터치 피드백 개선.\\n• 앱 언어로 인도네시아어 추가. 번역되지 않은 세부 설명은 영어로 표시될 수 있습니다.\\n• 0.2.0의 Motion Studio와 제스처 감도 기능 유지.\\n• 기존 설치를 바로 업데이트할 수 있도록 LSPosed 패키지 ID와 System UI 연동 유지.",
+        "changelog_title":"Zynamic Island의 새로운 기능","changelog_summary":"버전 1.0.0 변경 사항 보기",
+        "changelog_body":"ZYNAMIC ISLAND 1.0.0\\n\\n브랜드와 인터페이스를 전면 새롭게 바꿨습니다.\\n\\n• Zynamic Island 이름, 런처 아이콘, 시각적 정체성 변경.\\n• 브랜드 헤더, 빠른 실행 타일, 간결한 탐색을 갖춘 설정 홈 재설계.\\n• 다크/라이트 색상, 카드 표면, 간격, 터치 피드백 개선.\\n• 앱 언어로 인도네시아어 추가. 번역되지 않은 세부 설명은 영어로 표시될 수 있습니다.\\n• 0.2.0의 Motion Studio와 제스처 감도 기능 유지.\\n• 기존 설치를 바로 업데이트할 수 있도록 LSPosed 패키지 ID와 System UI 연동 유지.",
         "zynamic_profile_feature_title":"네 가지 프로필을 갖춘 Motion Studio",
         "zynamic_profile_feature_summary":"Cinematic, Liquid, Snappy, Soft 프로필로 아일랜드 전체의 움직임을 조절합니다.",
         "zynamic_gesture_feature_title":"원하는 방식으로 제스처 조절",
@@ -96,10 +96,10 @@ def apply(source: Path, recipe: Path) -> None:
       },
       "values-zh": {
         "zynamic_tagline":"让手机界面更有活力。",
-        "zynamic_release_badge":"全新设计  •  0.3.0",
+        "zynamic_release_badge":"全新设计  •  1.0.0",
         "zynamic_quick_access":"快捷入口","zynamic_more":"更多",
-        "changelog_title":"Zynamic Island 更新内容","changelog_summary":"查看 0.3.0 版本的改动",
-        "changelog_body":"ZYNAMIC ISLAND 0.3.0\\n\\n品牌与界面全面焕新。\\n\\n• 更换 Zynamic Island 名称、桌面图标和视觉标识。\\n• 设置首页重新设计，加入品牌标题、快捷入口卡片和更清晰的导航。\\n• 更新深色/浅色配色、卡片表面、间距和触控反馈。\\n• 新增印尼语应用语言，尚未翻译的专业说明会回退到英语。\\n• 保留 0.2.0 的 Motion Studio 和手势灵敏度功能。\\n• 保留原 LSPosed 包名和 System UI 集成，可直接更新现有安装。",
+        "changelog_title":"Zynamic Island 更新内容","changelog_summary":"查看 1.0.0 版本的改动",
+        "changelog_body":"ZYNAMIC ISLAND 1.0.0\\n\\n品牌与界面全面焕新。\\n\\n• 更换 Zynamic Island 名称、桌面图标和视觉标识。\\n• 设置首页重新设计，加入品牌标题、快捷入口卡片和更清晰的导航。\\n• 更新深色/浅色配色、卡片表面、间距和触控反馈。\\n• 新增印尼语应用语言，尚未翻译的专业说明会回退到英语。\\n• 保留 0.2.0 的 Motion Studio 和手势灵敏度功能。\\n• 保留原 LSPosed 包名和 System UI 集成，可直接更新现有安装。",
         "zynamic_profile_feature_title":"包含四种配置的 Motion Studio",
         "zynamic_profile_feature_summary":"Cinematic、Liquid、Snappy 和 Soft 可调整整个灵动岛的动态效果。",
         "zynamic_gesture_feature_title":"按习惯调整手势控制",
@@ -111,10 +111,10 @@ def apply(source: Path, recipe: Path) -> None:
       },
       "values-ru": {
         "zynamic_tagline":"Сделайте телефон немного живее.",
-        "zynamic_release_badge":"НОВЫЙ ДИЗАЙН  •  0.3.0",
+        "zynamic_release_badge":"НОВЫЙ ДИЗАЙН  •  1.0.0",
         "zynamic_quick_access":"Быстрый доступ","zynamic_more":"Ещё",
-        "changelog_title":"Что нового в Zynamic Island","changelog_summary":"Изменения версии 0.3.0",
-        "changelog_body":"ZYNAMIC ISLAND 0.3.0\\n\\nПолностью обновлены бренд и интерфейс.\\n\\n• Новое название Zynamic Island, значок приложения и визуальный стиль.\\n• Переработана главная страница настроек: фирменный заголовок, плитки быстрого доступа и понятная навигация.\\n• Обновлены тёмная и светлая палитры, карточки, отступы и отклик на касания.\\n• Добавлен индонезийский язык приложения; непереведённые специальные описания остаются на английском.\\n• Сохранены Motion Studio и настройка чувствительности жестов из 0.2.0.\\n• Сохранены исходный ID пакета LSPosed и интеграция с System UI для обновления поверх прежней установки.",
+        "changelog_title":"Что нового в Zynamic Island","changelog_summary":"Изменения версии 1.0.0",
+        "changelog_body":"ZYNAMIC ISLAND 1.0.0\\n\\nПолностью обновлены бренд и интерфейс.\\n\\n• Новое название Zynamic Island, значок приложения и визуальный стиль.\\n• Переработана главная страница настроек: фирменный заголовок, плитки быстрого доступа и понятная навигация.\\n• Обновлены тёмная и светлая палитры, карточки, отступы и отклик на касания.\\n• Добавлен индонезийский язык приложения; непереведённые специальные описания остаются на английском.\\n• Сохранены Motion Studio и настройка чувствительности жестов из 0.2.0.\\n• Сохранены исходный ID пакета LSPosed и интеграция с System UI для обновления поверх прежней установки.",
         "zynamic_profile_feature_title":"Motion Studio с четырьмя профилями",
         "zynamic_profile_feature_summary":"Профили Cinematic, Liquid, Snappy и Soft настраивают движения всего островка.",
         "zynamic_gesture_feature_title":"Настройка жестов под себя",
@@ -145,10 +145,10 @@ def apply(source: Path, recipe: Path) -> None:
     id_values={
       "xposed_description":"Zynamic Island menghadirkan kartu notifikasi langsung, profil gerakan, dan kontrol gestur untuk Android. Versi komunitas independen berbasis proyek Dynamic Island asli.",
       "zynamic_tagline":"Bikin ponsel terasa lebih hidup.",
-      "zynamic_release_badge":"TAMPILAN BARU  •  0.3.0",
+      "zynamic_release_badge":"TAMPILAN BARU  •  1.0.0",
       "zynamic_quick_access":"Akses cepat","zynamic_more":"Lainnya",
-      "changelog_title":"Apa yang baru di Zynamic Island","changelog_summary":"Lihat perubahan pada versi 0.3.0",
-      "changelog_body":"ZYNAMIC ISLAND 0.3.0\n\nPenyegaran besar identitas dan antarmuka.\n\n• Nama, ikon aplikasi, dan identitas visual baru: Zynamic Island.\n• Beranda Pengaturan didesain ulang dengan header merek, ubin akses cepat, dan navigasi lebih jelas.\n• Sistem warna, permukaan kartu, jarak, respons sentuhan, dan interaksi halaman diperbarui.\n• Perpindahan halaman kini memakai animasi geser dan pudar yang halus.\n• Bahasa Indonesia ditambahkan sebagai bahasa aplikasi. Beberapa deskripsi khusus mungkin masih tampil dalam bahasa Inggris.\n• Motion Studio dan Sensitivitas Gestur dari versi 0.2.0 tetap tersedia.\n• ID paket LSPosed dan integrasi System UI dipertahankan agar bisa diperbarui langsung.\n\nIni adalah versi komunitas tidak resmi berbasis proyek Dynamic Island asli.",
+      "changelog_title":"Apa yang baru di Zynamic Island","changelog_summary":"Lihat perubahan pada versi 1.0.0",
+      "changelog_body":"ZYNAMIC ISLAND 1.0.0\n\nPenyegaran besar identitas dan antarmuka.\n\n• Nama, ikon aplikasi, dan identitas visual baru: Zynamic Island.\n• Beranda Pengaturan didesain ulang dengan header merek, ubin akses cepat, dan navigasi lebih jelas.\n• Sistem warna, permukaan kartu, jarak, respons sentuhan, dan interaksi halaman diperbarui.\n• Perpindahan halaman kini memakai animasi geser dan pudar yang halus.\n• Bahasa Indonesia ditambahkan sebagai bahasa aplikasi. Beberapa deskripsi khusus mungkin masih tampil dalam bahasa Inggris.\n• Motion Studio dan Sensitivitas Gestur dari versi 0.2.0 tetap tersedia.\n• ID paket LSPosed dan integrasi System UI dipertahankan agar bisa diperbarui langsung.\n\nIni adalah versi komunitas tidak resmi berbasis proyek Dynamic Island asli.",
       "zynamic_profile_feature_title":"Motion Studio dengan empat profil",
       "zynamic_profile_feature_summary":"Profil Cinematic, Liquid, Snappy, dan Soft mengatur karakter gerakan seluruh island.",
       "zynamic_gesture_feature_title":"Kontrol gestur sesuai kebiasaanmu",
@@ -442,7 +442,7 @@ def apply(source: Path, recipe: Path) -> None:
     replace_once(source,highlights,
         '    private static final List<Release> RELEASES=List.of(\n            new Release("0.1.14",List.of(',
         '    private static final List<Release> RELEASES=List.of(\n'
-        '            new Release("0.3.0",List.of(\n'
+        '            new Release("1.0.0",List.of(\n'
         '                    new Feature("motion-studio",R.string.zynamic_profile_feature_title,R.string.zynamic_profile_feature_summary,Art.MOTION,\n'
         '                            SettingsSearchCatalog.Route.APPEARANCE,R.string.motion_profile),\n'
         '                    new Feature("gesture-sensitivity",R.string.zynamic_gesture_feature_title,R.string.zynamic_gesture_feature_summary,Art.SWIPE,\n'
@@ -462,8 +462,8 @@ def apply(source: Path, recipe: Path) -> None:
         '/** Public identity metadata for the Zynamic Island community release. */\n'
         'public final class ZynamicBrand {\n'
         '    public static final String NAME="Zynamic Island";\n'
-        '    public static final String VERSION="0.3.0";\n'
-        '    public static final String VERSION_NAME="0.3.0 Zynamic Island";\n'
+        '    public static final String VERSION="1.0.0";\n'
+        '    public static final String VERSION_NAME="1.0.0 Zynamic Island";\n'
         '    public static final String APPLICATION_ID="dev.android.dynamicisland";\n'
         '    private ZynamicBrand() { }\n'
         '}\n',encoding="utf-8")
@@ -476,16 +476,16 @@ def apply(source: Path, recipe: Path) -> None:
         'public class ZynamicBrandingTest {\n'
         '    @Test public void brandingAndPackageIdentityStayStableForInPlaceUpdates() {\n'
         '        assertEquals("Zynamic Island",ZynamicBrand.NAME);\n'
-        '        assertEquals("0.3.0",ZynamicBrand.VERSION);\n'
-        '        assertEquals("0.3.0 Zynamic Island",ZynamicBrand.VERSION_NAME);\n'
+        '        assertEquals("1.0.0",ZynamicBrand.VERSION);\n'
+        '        assertEquals("1.0.0 Zynamic Island",ZynamicBrand.VERSION_NAME);\n'
         '        assertEquals("dev.android.dynamicisland",ZynamicBrand.APPLICATION_ID);\n'
         '    }\n'
         '}\n',encoding="utf-8")
 
-    notes=source/"docs/release-notes/0.3.0-zynamic-island.md"
+    notes=source/"docs/release-notes/1.0.0-zynamic-island.md"
     notes.parent.mkdir(parents=True,exist_ok=True)
     notes.write_text(
-        "# Zynamic Island 0.3.0\n\n"
+        "# Zynamic Island 1.0.0\n\n"
         "**A full identity and Settings interface refresh.**\n\n"
         "## New\n"
         "- Zynamic Island name, new adaptive launcher artwork and app branding.\n"
@@ -500,6 +500,120 @@ def apply(source: Path, recipe: Path) -> None:
         "## Identity\n"
         "Unofficial community rebrand based on Dynamic Island by sampple-korea. Not affiliated with or endorsed by the original developer. Upstream licence and credit are retained.\n",
         encoding="utf-8")
+
+    # Standalone identity: change every runtime/package reference, then move source trees
+    # to match the new Java namespace. The upstream project remains credited in legal text.
+    import re
+    old_dotted = "dev.android.dynamicisland"
+    new_dotted = "com.avolu.zynamicisland"
+    old_path = "dev/android/dynamicisland"
+    new_path = "com/avolu/zynamicisland"
+    text_suffixes = {".java", ".xml", ".gradle", ".properties", ".txt", ".agsl", ".md", ".pro", ".yml", ".yaml", ".json"}
+    for file in source.rglob("*"):
+        if not file.is_file() or (file.suffix not in text_suffixes and file.name != "xposed_init"):
+            continue
+        try:
+            data = file.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        changed = data.replace(old_dotted, new_dotted).replace(old_path, new_path)
+        if changed != data:
+            file.write_text(changed, encoding="utf-8")
+
+    package_moves = [
+        (source/"app/src/main/java/dev/android/dynamicisland",
+         source/"app/src/main/java/com/avolu/zynamicisland"),
+        (source/"app/src/test/java/dev/android/dynamicisland",
+         source/"app/src/test/java/com/avolu/zynamicisland"),
+        (source/"app/src/main/resources/dev/android/dynamicisland",
+         source/"app/src/main/resources/com/avolu/zynamicisland"),
+    ]
+    for old_dir, new_dir in package_moves:
+        if old_dir.exists():
+            new_dir.parent.mkdir(parents=True, exist_ok=True)
+            if new_dir.exists():
+                raise RuntimeError(f"Refusing to merge package trees: {new_dir}")
+            shutil.move(str(old_dir), str(new_dir))
+
+    # The standalone build defaults to the real iMotion renderer in System UI and in preview.
+    # Users can still choose the classic stack renderer from Appearance settings.
+    module_settings = source/"app/src/main/java/com/avolu/zynamicisland/settings/ModuleSettings.java"
+    replace_once(source, str(module_settings.relative_to(source)),
+                 "source.getBoolean(KEY_I_MODE, false)", "source.getBoolean(KEY_I_MODE, true)")
+    replace_once(source, str(module_settings.relative_to(source)),
+                 "settings.getBoolean(KEY_I_MODE, false)", "settings.getBoolean(KEY_I_MODE, true)")
+    replace_once(source, str(module_settings.relative_to(source)),
+                 'HandlerThread("DynamicIslandPrefs"', 'HandlerThread("ZynamicIslandPrefs"')
+    replace_once(source, str(module_settings.relative_to(source)),
+                 'public static final String FILE = "settings";',
+                 'public static final String FILE = "zynamic_island_settings";')
+
+    activity = source/"app/src/main/java/com/avolu/zynamicisland/settings/SettingsActivity.java"
+    replace_once(source, str(activity.relative_to(source)),
+                 "flag(ModuleSettings.KEY_I_MODE, false)",
+                 "flag(ModuleSettings.KEY_I_MODE, true)")
+
+    # Replace the old Settings-only changelog with the actual runtime scope of this release.
+    release_text = (
+        "ZYNAMIC ISLAND 1.0.0\n\n"
+        "Standalone System UI release.\n\n"
+        "• Dedicated package identity: com.avolu.zynamicisland, provider authority and Xposed entry point.\n"
+        "• iMotion is the default live renderer: compact activity paging, tap-to-expand, pull-to-open, "
+        "swipe navigation, swipe-up hide, spring transitions and card hand-off.\n"
+        "• The same IslandView renderer and preference keys drive the live preview and the real System UI window.\n"
+        "• Settings are delivered across processes through the Zynamic provider and ContentObserver, then "
+        "the active System UI controller refreshes its sources and presentation.\n"
+        "• Existing media, calls, notifications, progress, charging, Bluetooth, torch, privacy, cast and "
+        "other supported activity cards remain available, with their individual switches and filters.\n"
+        "• LSPosed still targets com.android.systemui; enable the new module and restart System UI after install.\n\n"
+        "Independent community fork. Upstream attribution and MIT licence notices are retained."
+    )
+    import html
+    for rel in ["app/src/main/res/values/strings.xml", "app/src/main/res/values-id/strings.xml"]:
+        f = source/rel
+        if not f.is_file():
+            continue
+        raw = f.read_text(encoding="utf-8")
+        localized = release_text if rel.endswith("values/strings.xml") else (
+            "ZYNAMIC ISLAND 1.0.0\n\n"
+            "Rilis mandiri dengan integrasi System UI yang nyata.\n\n"
+            "• Identitas paket, authority provider, namespace, dan entry point Xposed baru: com.avolu.zynamicisland.\n"
+            "• Renderer iMotion menjadi pilihan awal: paging aktivitas, ketuk untuk membuka, tarik untuk membuka kartu, "
+            "navigasi geser, sembunyikan dengan geser ke atas, animasi spring, dan perpindahan kartu.\n"
+            "• Pratinjau dan jendela island di System UI memakai renderer serta kunci konfigurasi yang sama.\n"
+            "• Pengaturan dikirim lintas proses lewat provider Zynamic dan ContentObserver, lalu controller System UI "
+            "memuat ulang sumber dan tampilannya.\n"
+            "• Kartu media, panggilan, notifikasi, progres, pengisian daya, Bluetooth, senter, privasi, cast, dan "
+            "aktivitas sistem lain yang sudah didukung tetap tersedia beserta sakelar dan filternya.\n"
+            "• LSPosed tetap menargetkan com.android.systemui. Aktifkan modul baru dan mulai ulang System UI setelah pemasangan.\n\n"
+            "Fork komunitas independen. Atribusi upstream dan pemberitahuan lisensi MIT tetap dipertahankan."
+        )
+        encoded = html.escape(localized)
+        raw, count = re.subn(r'<string name="changelog_body">.*?</string>',
+                             '<string name="changelog_body">'+encoded+'</string>', raw, count=1, flags=re.S)
+        if count != 1:
+            raise RuntimeError(f"Unable to update 1.0.0 changelog body in {rel}")
+        f.write_text(raw, encoding="utf-8")
+
+    notes = source/"docs/release-notes/1.0.0-zynamic-island.md"
+    notes.parent.mkdir(parents=True, exist_ok=True)
+    notes.write_text(
+        "# Zynamic Island 1.0.0\n\n"
+        "**Standalone package and live System UI renderer release.**\n\n"
+        "## System UI and interaction\n"
+        "- Dedicated Java namespace, application ID, provider authority and Xposed entry point: com.avolu.zynamicisland.\n"
+        "- iMotion is enabled by default in both the Settings preview and the System UI process.\n"
+        "- Compact activity paging, tap-to-expand, pull-to-open, horizontal paging, swipe-up hide, spring transitions and animated card hand-off.\n"
+        "- Settings writes notify System UI through the package-owned provider URI and ContentObserver; the active controller refreshes cards and presentation.\n"
+        "- Existing notification, media, call, progress, charging, Bluetooth, torch, privacy, cast and system-event sources are retained.\n\n"
+        "## Install\n"
+        "- This is a new package, not an update to dev.android.dynamicisland.\n"
+        "- Disable the older module, install Zynamic Island, enable its com.android.systemui LSPosed scope, then restart System UI or reboot.\n"
+        "- Old app preferences are not automatically migrated.\n\n"
+        "## Credits and licence\n"
+        "Independent community fork based on Dynamic Island by sampple-korea. Not affiliated with or endorsed by the upstream developer. The upstream MIT licence and copyright notices are retained.\n",
+        encoding="utf-8")
+
     manifest=ET.parse(source/"app/src/main/AndroidManifest.xml").getroot()
     app=manifest.find("application")
     if app is None or app.get("{http://schemas.android.com/apk/res/android}icon")!="@mipmap/ic_launcher":
@@ -523,7 +637,7 @@ def main() -> int:
     try: apply(source,recipe)
     except (OSError,RuntimeError) as error:
         print(f"ERROR: {error}",file=sys.stderr); return 1
-    print("Applied Zynamic Island 0.3.0 branding, Indonesian locale and Settings redesign.")
+    print("Applied Zynamic Island 1.0.0 standalone identity, iMotion defaults and live System UI integration.")
     return 0
 
 if __name__=="__main__":
