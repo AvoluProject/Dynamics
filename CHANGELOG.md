@@ -8,7 +8,7 @@ All notable changes to Zynamic Island are documented here.
 - Zynamic Island identity, new adaptive launcher artwork and in-app branding.
 - Redesigned Settings home with a brand header and two-column quick-access tiles.
 - New visual system for dark and light themes, cards, navigation and controls.
-- Press-scale feedback and haptic response on interactive settings surfaces.
+- Press-scale feedback and haptic response on interactive settings surfaces.\n- Slide-and-fade transitions for page navigation, without replaying on every setting refresh.
 - Indonesian app locale, with English fallback for untranslated specialist strings.
 - In-app changelog and version-specific release highlights.
 
