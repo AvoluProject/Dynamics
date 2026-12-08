@@ -15,7 +15,7 @@ public class CinematicBehaviorTest {
         assertEquals(0.10f, Director.PULL_OPEN_STAGGER, 0.001f);
         assertEquals(2.35f, Director.PULL_OPEN_MAX_SPEED_PER_S, 0.001f);
         assertEquals(0.14f, Director.PULL_OPEN_RUBBER, 0.001f);
-        assertEquals(0.04f, Director.PULL_OPEN_MAX_STRETCH, 0.001f);
-        assertTrue("stretch must remain a subtle fraction", Director.PULL_OPEN_MAX_STRETCH <= 0.06f);
+        assertEquals(0.03f, Director.PULL_OPEN_MAX_STRETCH, 0.001f);
+        assertTrue("stretch must remain a subtle fraction", Director.PULL_OPEN_MAX_STRETCH <= 0.04f);
     }
 }
