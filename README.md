@@ -1,45 +1,43 @@
-# Zynamic Island 1.0.0
+# Zynamic Island 1.1.0
 
 A standalone Android / LSPosed island module based on the open-source Dynamic Island project by [sampple-korea](https://github.com/sampple-korea/dynamicisland).
 
-> **Community fork:** Zynamic Island is independent and is not affiliated with or endorsed by the upstream developer. The upstream MIT licence and copyright notice are preserved in the source distribution.
+> **Community fork:** Zynamic Island is independent and is not affiliated with or endorsed by the upstream developer. The upstream MIT licence and copyright notice are preserved.
 
-## What changed in 1.0.0
+## What's new in 1.1.0
 
-- **Fully separate runtime identity:** application ID and Java namespace `com.avolu.zynamicisland`, matching provider authority, Xposed entry point, preference store and source paths.
-- **Live System UI renderer:** LSPosed loads the module into `com.android.systemui`; the island is hosted in the actual System UI process rather than being only a Settings preview.
-- **iMotion is the fresh-install default:** compact activity paging, tap-to-expand, pull-to-open, horizontal swiping between activities, swipe-up hide, spring motion and animated card hand-off.
-- **Shared preview/runtime renderer:** Settings preview and the System UI window use the same `IslandView` implementation and preference keys.
-- **Live cross-process settings:** preference writes notify the Zynamic ContentProvider URI; a System UI ContentObserver reloads settings and the active controller refreshes its cards and presentation.
-- Existing media, notifications, calls, progress, charging, Bluetooth, torch, privacy, cast and other supported system-event cards remain available, with their existing filters and controls.
-- Bahasa Indonesia, searchable settings, appearance controls, haptics, animation speed and performance options are retained.
+- **Floating pill navigation:** four persistent destinations for Beranda, Island, Experimental Lab and Setelan, with a selected capsule state, haptic feedback and compact icon/label layout.
+- **Experimental Lab:** 30 prototype ideas grouped into Visual & Liquid Glass, Motion & Animation, Touch & Interaction, Live Activities, System Hooks, and Layout & Adaptation.
+- **Safe experiment queue:** switches only save which prototypes should be tested later. They do not activate hooks or alter the live System UI renderer.
+- **Retained runtime:** the 1.0.0 standalone application ID, provider, Xposed entry point, LSPosed System UI scope and iMotion renderer remain unchanged.
 
-## Install and migration
+## Update compatibility
 
-This is a **new module package**, not an in-place update to `dev.android.dynamicisland`.
+The application ID and signing identity are important for Android in-place updates.
 
-1. Disable the older Dynamic Island / Zynamic 0.3.x module in LSPosed.
-2. Install the new Zynamic Island APK.
-3. Enable Zynamic Island for the `com.android.systemui` scope in LSPosed.
-4. Restart System UI using the app's action or reboot the phone.
+- The application ID remains com.avolu.zynamicisland and the versionCode is incremented to 129.
+- GitHub Actions now caches the generated debug keystore so subsequent debug builds use the same signing certificate. The cache is branch-scoped and can be evicted by GitHub.
+- The 1.0.0 debug APK was built before a persistent signing keystore was configured. Its temporary runner key is not available to this workflow. An existing 1.0.0 debug installation may therefore need a one-time reinstall of 1.1.0. After installing 1.1.0, later builds can be installed over it without uninstalling while the signing cache remains available.
+- The unsigned release APK still requires signing with your own stable keystore before installation.
 
-Old preferences are not automatically migrated because the new package has its own application data and settings store. Keep the previous APK if you may need to roll back.
+## Install
 
-## Compatibility
+1. If moving from 1.0.0 debug, back up any settings you need first.
+2. Install the 1.1.0 debug APK (a one-time uninstall may be required if Android reports a signature mismatch).
+3. Keep Zynamic Island enabled for com.android.systemui in LSPosed.
+4. Future debug builds from this branch should update over the existing 1.1.0 installation while the cached key is retained.
 
-Built against Android SDK 36 and the pinned upstream source revision. System UI hook availability is device/firmware-specific. CI can verify source, tests and APK packaging, but the final check still needs to be performed on the target Samsung One UI build.
+## Build
+
+Open Actions and select **Build Zynamic Island 1.1.0** on branch zynamic-1.1.0. A successful run uploads:
+- ZynamicIsland-1.1.0-debug.apk
+- ZynamicIsland-1.1.0-unsigned.apk
+- SHA256SUMS.txt and the unit-test report
 
 ## Credits and licence
 
 - Upstream project: https://github.com/sampple-korea/dynamicisland
 - Development fork: https://github.com/AvoluProject/dynamicisland
-- Build and release recipe: https://github.com/AvoluProject/Dynamics
+- Build recipe: https://github.com/AvoluProject/Dynamics
 
-The upstream MIT licence and required copyright notices remain included. The Zynamic Island identity does not imply endorsement by the original developer.
-
-## Build
-
-Open the Actions tab and select the **Build Zynamic Island 1.0.0** workflow on the `zynamic-1.0.0` branch. A successful run uploads:
-- `ZynamicIsland-1.0.0-debug.apk` (debug-signed)
-- `ZynamicIsland-1.0.0-unsigned.apk` (release variant, unsigned)
-- `SHA256SUMS.txt` and the unit-test report
+The upstream MIT licence and required copyright notices remain included.
