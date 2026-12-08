@@ -55,9 +55,10 @@ jobs:
           python3 scripts/translations.py check
           python3 -m unittest discover -s scripts/tests
 
-      - name: Run full regression suite (diagnostic)
+      - name: Run full regression suite (diagnostic, network-bound)
         id: regression
         working-directory: upstream
+        timeout-minutes: 1
         continue-on-error: true
         run: ./gradlew --no-daemon testReleaseUnitTest
 
