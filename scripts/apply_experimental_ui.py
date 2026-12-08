@@ -338,7 +338,7 @@ final class ExperimentalLab {
         switch (tab) {
             case 1: return this::displayPage;
             case 2: return this::experimentalPage;
-            case 3: return this::advancedPage;
+            case 3: return this::settingsTab;
             default: return this::hub;
         }
     }
@@ -365,6 +365,18 @@ final class ExperimentalLab {
     experimental_page = '''    private void experimentalPage() {
         showPreview();
         ExperimentalLab.addTo(this, ui, page, prefs);
+    }
+
+    private void settingsTab() {
+        ui.title(page, "Pengaturan", "Semua kontrol modul dalam satu tempat.", 22);
+        ui.searchEntry(page, search::launch);
+        LinearLayout group = ui.card(page);
+        ui.linkRow(group, getString(R.string.ui_notifications), getString(R.string.ui_notifications_summary), () -> open(this::notificationsPage));
+        ui.linkRow(group, getString(R.string.ui_behavior), getString(R.string.ui_behavior_summary), () -> open(this::behaviorPage));
+        ui.linkRow(group, getString(R.string.ui_performance), getString(R.string.ui_performance_summary), () -> open(this::performancePage));
+        ui.linkRow(group, getString(R.string.ui_advanced), getString(R.string.ui_advanced_summary), () -> open(this::advancedPage));
+        ui.linkRow(group, getString(R.string.ui_about), getString(R.string.ui_about_summary), () -> open(this::aboutPage));
+        ui.note(page, "Pilih salah satu kategori untuk membuka kontrol lengkapnya.");
     }
 
 '''
@@ -418,6 +430,19 @@ final class ExperimentalLab {
         "- applicationId, Java namespace and provider authority remain com.avolu.zynamicisland.\n"
         "- versionCode is 129 and versionName is 1.1.0.\n"
         "- Actions caches the generated debug keystore for future builds. The previous 1.0.0 debug artifact was signed on a temporary runner and its private key is not available to this pipeline; an already-installed 1.0.0 debug APK may therefore need a one-time reinstall to establish the persistent signing key. Subsequent builds can update over 1.1.0 without uninstalling while the cache remains available.\n",
+        encoding="utf-8")
+
+    test_root = source / "app/src/test/java/com/avolu/zynamicisland/settings"
+    test_root.mkdir(parents=True, exist_ok=True)
+    (test_root / "ExperimentalLabCatalogTest.java").write_text(
+        "package com.avolu.zynamicisland.settings;\n\n"
+        "import static org.junit.Assert.assertEquals;\n"
+        "import org.junit.Test;\n\n"
+        "public class ExperimentalLabCatalogTest {\n"
+        "    @Test public void catalogContainsThirtyQueuedExperiments() {\n"
+        "        assertEquals(30, ExperimentalLab.featureCount());\n"
+        "    }\n"
+        "}\n",
         encoding="utf-8")
 
     manifest = ET.parse(source / "app/src/main/AndroidManifest.xml").getroot()
