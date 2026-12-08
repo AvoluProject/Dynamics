@@ -124,3 +124,5 @@ jobs:
             upstream/app/build/reports/tests/testReleaseUnitTest/
           if-no-files-found: warn
           retention-days: 14
+
+# Triggered with the configured persistent signing secret.
