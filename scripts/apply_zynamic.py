@@ -239,12 +239,17 @@ def apply(source: Path, recipe: Path) -> None:
     id_file.parent.mkdir(parents=True,exist_ok=True)
     id_file.write_text(id_xml,encoding="utf-8")
 
-    # Replace adaptive launcher art with the new Zynamic artwork packaged in the recipe repository.
-    icon_source=recipe/"assets/zynamic_brand.webp"
-    if not icon_source.is_file(): raise RuntimeError("Generated Zynamic launcher artwork is missing")
-    icon_target=source/"app/src/main/res/drawable-nodpi/zynamic_brand.webp"
-    icon_target.parent.mkdir(parents=True,exist_ok=True)
-    shutil.copyfile(icon_source,icon_target)
+    # New adaptive identity: a crisp vector mark scales cleanly across launcher masks.
+    icon_dir=source/"app/src/main/res/drawable"
+    icon_dir.mkdir(parents=True,exist_ok=True)
+    (icon_dir/"zynamic_foreground.xml").write_text(
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">\n'
+        '    <path android:fillColor="#9B83FF" android:pathData="M25,22 H82 C88,22 91,29 86,34 L47,73 H82 C88,73 91,80 86,85 C85,87 83,88 80,88 H25 C18,88 15,80 20,75 L59,37 H25 C18,37 15,30 20,25 C21,23 23,22 25,22 Z"/>\n'
+        '    <path android:fillColor="#11152B" android:pathData="M34,43 H74 C81,43 84,47 84,54 C84,61 81,65 74,65 H34 C27,65 24,61 24,54 C24,47 27,43 34,43 Z"/>\n'
+        '    <path android:fillColor="#55E9D5" android:pathData="M68,49 a5,5 0 1,0 0,10 a5,5 0 1,0 0,-10"/>\n'
+        '    <path android:fillColor="#FF83C8" android:pathData="M79,50 a4,4 0 1,0 0,8 a4,4 0 1,0 0,-8"/>\n'
+        '</vector>\n',encoding="utf-8")
     replace_once(source,"app/src/main/res/mipmap-anydpi/ic_launcher.xml",
         '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
         '    <background android:drawable="@drawable/ic_launcher_background"/>\n'
@@ -253,20 +258,43 @@ def apply(source: Path, recipe: Path) -> None:
         '</adaptive-icon>',
         '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
         '    <background android:drawable="@drawable/ic_launcher_background"/>\n'
-        '    <foreground android:drawable="@drawable/zynamic_brand"/>\n'
+        '    <foreground android:drawable="@drawable/zynamic_foreground"/>\n'
         '    <monochrome android:drawable="@drawable/zynamic_monochrome"/>\n'
         '</adaptive-icon>')
-    (source/"app/src/main/res/drawable/ic_launcher_background.xml").write_text(
+    (icon_dir/"ic_launcher_background.xml").write_text(
         '<?xml version="1.0" encoding="utf-8"?>\n'
         '<shape xmlns:android="http://schemas.android.com/apk/res/android">\n'
-        '    <gradient android:angle="315" android:startColor="#080A16" android:endColor="#21133A"/>\n'
+        '    <gradient android:angle="315" android:startColor="#090D24" android:centerColor="#282052" android:endColor="#103746"/>\n'
         '</shape>\n',encoding="utf-8")
-    (source/"app/src/main/res/drawable/zynamic_monochrome.xml").write_text(
+    (icon_dir/"zynamic_monochrome.xml").write_text(
         '<?xml version="1.0" encoding="utf-8"?>\n'
         '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">\n'
-        '    <path android:fillColor="#FFFFFFFF" android:pathData="M20,40 C20,34 25,29 31,29 H77 C83,29 88,34 88,40 V62 C88,68 83,73 77,73 H31 C25,73 20,68 20,62 Z"/>\n'
-        '    <path android:fillColor="#FFFFFFFF" android:pathData="M78,48 a6,6 0 1,0 0,12 a6,6 0 1,0 0,-12"/>\n'
+        '    <path android:fillColor="#FFFFFFFF" android:pathData="M25,22 H82 C88,22 91,29 86,34 L47,73 H82 C88,73 91,80 86,85 C85,87 83,88 80,88 H25 C18,88 15,80 20,75 L59,37 H25 C18,37 15,30 20,25 C21,23 23,22 25,22 Z"/>\n'
         '</vector>\n',encoding="utf-8")
+
+    # Keep the translation checker fixture isolated from the newly registered partial Indonesian locale.
+    translation_test="scripts/tests/test_translations.py"
+    replace_once(source,translation_test,
+        "if path.parent.name in ('values-pt-rBR', 'values-tr'):",
+        "if path.parent.name in ('values-pt-rBR', 'values-tr', 'values-id'):")
+    replace_once(source,translation_test,
+        "in ('pt-BR', 'tr'):",
+        "in ('pt-BR', 'tr', 'id'):")
+
+    # Animate only navigation pushes/pops; preference refreshes remain still and predictable.
+    activity="app/src/main/java/dev/android/dynamicisland/settings/SettingsActivity.java"
+    replace_once(source,activity,
+        "    private LinearLayout page;\n",
+        "    private LinearLayout page;\n    private boolean animateNextPage;\n")
+    replace_once(source,activity,
+        "    void open(Runnable builder) {\n        saveScroll();\n        stack.push(new PageState(builder));\n        render();\n    }",
+        "    void open(Runnable builder) {\n        saveScroll();\n        stack.push(new PageState(builder));\n        animateNextPage = true;\n        render();\n    }")
+    replace_once(source,activity,
+        "        if (stack.size() > 1) {\n            stack.pop();\n            render();",
+        "        if (stack.size() > 1) {\n            stack.pop();\n            animateNextPage = true;\n            render();")
+    replace_once(source,activity,
+        "        PageState state = stack.peek();\n        state.build.run();\n        scroll.getViewTreeObserver()",
+        "        PageState state = stack.peek();\n        state.build.run();\n        if (animateNextPage) {\n            animateNextPage = false;\n            page.setAlpha(0f); page.setTranslationY(ui.dp(10));\n            page.animate().cancel();\n            page.animate().alpha(1f).translationY(0f).setDuration(220)\n                    .setInterpolator(new android.view.animation.DecelerateInterpolator(1.5f)).start();\n        } else { page.setAlpha(1f); page.setTranslationY(0f); }\n        scroll.getViewTreeObserver()")
 
     # Zynamic visual system and branded home header.
     oneui="app/src/main/java/dev/android/dynamicisland/settings/OneUi.java"
