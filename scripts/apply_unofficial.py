@@ -91,7 +91,7 @@ def apply(source: Path) -> None:
         ("static final float PULL_OPEN_STAGGER = 0.12f;", "static final float PULL_OPEN_STAGGER = 0.10f;"),
         ("static final float PULL_OPEN_MAX_SPEED_PER_S = 2.5f;", "static final float PULL_OPEN_MAX_SPEED_PER_S = 2.35f;"),
         ("static final float PULL_OPEN_RUBBER = 0.12f;", "static final float PULL_OPEN_RUBBER = 0.14f;"),
-        ("static final float PULL_OPEN_MAX_STRETCH = 0.04f;", "static final float PULL_OPEN_MAX_STRETCH = 0.03f;"),
+        ("static final float PULL_OPEN_MAX_STRETCH = 0.04f;", "static final float PULL_OPEN_MAX_STRETCH = 0.02f;"),
     ]:
         replace_once(source, director, old_line, new_line)
 
