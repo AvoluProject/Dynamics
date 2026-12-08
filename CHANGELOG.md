@@ -2,25 +2,25 @@
 
 All notable changes to Zynamic Island are documented here.
 
-## [0.3.0] - 2026-12-08
+## [1.0.0] - 2026-12-08
 
 ### Added
-- Zynamic Island identity, new adaptive launcher artwork and in-app branding.
-- Redesigned Settings home with a brand header and two-column quick-access tiles.
-- New visual system for dark and light themes, cards, navigation and controls.
-- Press-scale feedback and haptic response on interactive settings surfaces.\n- Slide-and-fade transitions for page navigation, without replaying on every setting refresh.
-- Indonesian app locale, with English fallback for untranslated specialist strings.
-- In-app changelog and version-specific release highlights.
+- Dedicated standalone package identity: `com.avolu.zynamicisland`, including Java namespace, application ID, provider authority, Xposed entry point, settings file and source resource paths.
+- iMotion selected as the fresh-install default in both Settings preview and the live System UI renderer.
+- Full iMotion touch path enabled by default: tap-to-expand, pull-to-open, compact activity paging, horizontal swipe navigation, swipe-up hide, spring motion and animated card hand-off.
+- Explicit validation for System UI Xposed initialization, LSPosed scope, provider authority and cross-process preference notifications.
 
 ### Changed
-- Reworked the home navigation hierarchy and moved language, changelog and System UI restart actions into a clearer utility section.
-- Updated the About page to use Zynamic Island branding.
+- Settings changes are delivered through the Zynamic-owned ContentProvider URI and consumed by System UI's ContentObserver, followed by a refresh from the active IslandController.
+- App version advanced to 1.0.0 / versionCode 128.
+- Release documentation and migration instructions updated for a clean standalone install.
 
 ### Preserved
-- Motion Studio profiles and Gesture Sensitivity from 0.2.0.
-- Original application ID and LSPosed/System UI integration for in-place updates.
+- Existing System UI hook groups and supported event sources for media, notifications, calls, cast, progress, charging, Bluetooth, torch and privacy.
+- Motion Studio alternatives, gesture settings, performance controls, searchable Settings and Bahasa Indonesia.
 - Upstream attribution and MIT licence notices.
 
-### Notes
-- Runtime behaviour still needs verification on the target Samsung One UI firmware.
-- Install as an update over the compatible existing package to retain app data.
+### Migration
+- Package ID differs from the older module. Disable the old module, install and enable Zynamic Island 1.0.0 for `com.android.systemui`, then restart System UI.
+- Existing settings are not automatically migrated.
+- Device-level verification is still required on the target Samsung firmware.
