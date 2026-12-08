@@ -6,6 +6,34 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class CinematicMotionProfileTest {
+
+    @Test
+    public void orbitMotionProfileHasItsExpectedCharacter() {
+        assertEquals(0.32f, Motion.PILL_GROW.response, 0.0001f);
+        assertEquals(0.76f, Motion.PILL_GROW.damping, 0.0001f);
+        assertEquals(0.34f, Motion.PILL_DROP.response, 0.0001f);
+        assertEquals(0.92f, Motion.PILL_SHRINK.damping, 0.0001f);
+        assertEquals(0.39f, Motion.CARD_DROP.response, 0.0001f);
+        assertEquals(0.98f, Motion.CARD_FOLD.damping, 0.0001f);
+        assertEquals(0.15f, Motion.PRESS_DOWN.response, 0.0001f);
+        assertEquals(0.76f, Motion.PRESS_UP.damping, 0.0001f);
+    }
+
+    @Test
+    public void retargetingPreservesVelocityForContinuousTransitions() {
+        Spring spring = new Spring(0.0f, Motion.PILL_GROW.response, Motion.PILL_GROW.damping);
+        spring.animateTo(1.0f);
+        for (int frame = 0; frame < 8; frame++) spring.step(1.0f / 60.0f);
+        float velocityBeforeRetarget = spring.velocity();
+        assertTrue("the opening spring should have momentum", velocityBeforeRetarget > 0.1f);
+        spring.animateTo(0.45f, Motion.CARD_RETURN.response, Motion.CARD_RETURN.damping);
+        assertEquals("retargeting must not erase the current velocity", velocityBeforeRetarget,
+                spring.velocity(), 0.0001f);
+        for (int frame = 0; frame < 600 && !spring.isAtRest(); frame++) spring.step(1.0f / 60.0f);
+        assertTrue("interrupted transition should settle", spring.isAtRest());
+        assertEquals(0.45f, spring.value(), 0.001f);
+    }
+
     @Test
     public void motionProfilesStayWithinStableRanges() {
         Motion[] profiles = {

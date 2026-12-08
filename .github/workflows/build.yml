@@ -1,4 +1,4 @@
-name: Build Dynamic Island 0.1.18 Unofficial
+name: Build Dynamic Island 0.1.19 Cinematic
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: dynamics-018-${{ github.ref }}
+  group: dynamics-019-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -38,7 +38,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Apply 0.1.18 Unofficial patchset
+      - name: Apply 0.1.19 Cinematic patchset
         run: python3 scripts/apply_unofficial.py upstream
 
       - name: Install Android SDK packages
@@ -73,15 +73,15 @@ jobs:
         working-directory: upstream
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/DynamicIsland-0.1.18-Unofficial-debug.apk
-          cp app/build/outputs/apk/release/app-release-unsigned.apk dist/DynamicIsland-0.1.18-Unofficial-unsigned.apk
+          cp app/build/outputs/apk/debug/app-debug.apk dist/DynamicIsland-0.1.19-Cinematic-debug.apk
+          cp app/build/outputs/apk/release/app-release-unsigned.apk dist/DynamicIsland-0.1.19-Cinematic-unsigned.apk
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
           ls -lh dist
 
       - name: Upload APKs and test reports
         uses: actions/upload-artifact@v4
         with:
-          name: DynamicIsland-0.1.18-Unofficial
+          name: DynamicIsland-0.1.19-Cinematic
           path: |
             upstream/dist/
             upstream/app/build/reports/tests/testReleaseUnitTest/
