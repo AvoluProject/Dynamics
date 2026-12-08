@@ -26,12 +26,12 @@ def apply(source: Path) -> None:
     # Keep the original package id and Xposed entry points: SystemUI hooks rely on them.
     replace_once(
         source, "app/build.gradle",
+        "versionCode 123",
         "versionCode 125",
-        "versionCode 124",
     )
     replace_once(
         source, "app/build.gradle",
-        "versionName providers.gradleProperty('localVersionName').getOrElse('0.1.19 Cinematic')",
+        "versionName providers.gradleProperty('localVersionName').getOrElse('0.1.17')",
         "versionName providers.gradleProperty('localVersionName').getOrElse('0.1.19 Cinematic')",
     )
 
