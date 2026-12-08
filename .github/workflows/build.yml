@@ -57,7 +57,9 @@ jobs:
 
       - name: Full upstream regression suite (known external-fetch limitation)
         id: regression
-        run: echo "Skipped for this run: upstream full suite includes network-dependent MavenArtifactFetcher tests. Feature-specific suites below remain required."
+        run: |
+          echo "Full upstream suite skipped because it depends on external test fixtures."
+          echo "Motion Studio and gesture-specific tests remain required."
 
       - name: Run Motion Studio and gesture tests
         id: focused
