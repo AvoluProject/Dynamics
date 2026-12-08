@@ -8,7 +8,8 @@ android="{http://schemas.android.com/apk/res/android}"
 required=[
  root/"app/src/main/res/values-id/strings.xml",
  root/"app/src/main/res/mipmap-anydpi/ic_launcher.xml",
- root/"app/src/main/res/drawable/zynamic_foreground.xml",\n root/"app/src/main/res/drawable/zynamic_monochrome.xml",
+ root/"app/src/main/res/drawable/zynamic_foreground.xml",
+ root/"app/src/main/res/drawable/zynamic_monochrome.xml",
  root/"app/src/main/java/dev/android/dynamicisland/settings/ZynamicBrand.java",
  root/"docs/release-notes/0.3.0-zynamic-island.md",
 ]
