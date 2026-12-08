@@ -395,7 +395,7 @@ final class ExperimentalLab {
                 "• Experimental Lab with 30 queued prototype ideas across visuals, animation, interaction, live activities, system hooks and adaptive layouts.\n"
                 "• Experimental switches only save a local test queue; they do not yet activate System UI features.\n"
                 "• Same application ID, provider authority and namespace as 1.0.0; versionCode 129.\n"
-                "• Persistent debug signing keystore cache prepared for future same-signature updates.\n"
+                "• Persistent debug signing supported through the optional ZYNAMIC_DEBUG_KEYSTORE_B64 GitHub Actions secret.\n"
                 "• Existing iMotion renderer, notification sources, Xposed scope and Settings controls retained.")
         if target.parent.name == "values-id":
             body = ("ZYNAMIC ISLAND 1.1.0\n\n"
@@ -403,7 +403,7 @@ final class ExperimentalLab {
                     "• Experimental Lab berisi 30 ide prototipe untuk visual, animasi, interaksi, live activities, hook sistem, dan layout adaptif.\n"
                     "• Sakelar eksperimen hanya menyimpan antrean uji lokal, belum mengaktifkan fitur di System UI.\n"
                     "• Application ID, authority provider, dan namespace tetap sama seperti 1.0.0; versionCode 129.\n"
-                    "• Cache signing debug permanen disiapkan agar build selanjutnya dapat diperbarui dengan tanda tangan yang sama.\n"
+                    "• Signing debug permanen didukung melalui secret GitHub Actions ZYNAMIC_DEBUG_KEYSTORE_B64.\n"
                     "• Renderer iMotion, sumber notifikasi, scope Xposed, dan kontrol Settings tetap tersedia.")
         encoded = html.escape(body)
         raw = target.read_text(encoding="utf-8")
@@ -429,7 +429,7 @@ final class ExperimentalLab {
         "## Update compatibility\n"
         "- applicationId, Java namespace and provider authority remain com.avolu.zynamicisland.\n"
         "- versionCode is 129 and versionName is 1.1.0.\n"
-        "- Actions caches the generated debug keystore for future builds. The previous 1.0.0 debug artifact was signed on a temporary runner and its private key is not available to this pipeline; an already-installed 1.0.0 debug APK may therefore need a one-time reinstall to establish the persistent signing key. Subsequent builds can update over 1.1.0 without uninstalling while the cache remains available.\n",
+        "- The workflow imports a stable debug keystore from the optional GitHub Actions secret ZYNAMIC_DEBUG_KEYSTORE_B64. Without that secret, each hosted runner uses a temporary key and APKs cannot be updated over one another. The previous 1.0.0 debug artifact used a temporary runner key; it may require a one-time reinstall. Configure the secret before creating the long-lived 1.1.0 installation so future builds share its signing identity.\n",
         encoding="utf-8")
 
     test_root = source / "app/src/test/java/com/avolu/zynamicisland/settings"
