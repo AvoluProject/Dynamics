@@ -36,6 +36,53 @@ public class CinematicMotionProfileTest {
     }
 
     @Test
+    public void profilesHaveDistinctFrequencyDampingAndTiming() {
+        int before = Motion.profile();
+        try {
+            Motion.setProfile(Motion.PROFILE_CINEMATIC);
+            float cinematicFrequency = Motion.frequencyScale();
+            float cinematicDamping = Motion.dampingScale();
+            long cinematicDelay = Spring.paced(100);
+            Motion.setProfile(Motion.PROFILE_LIQUID);
+            assertTrue(Motion.frequencyScale() < cinematicFrequency);
+            assertTrue(Motion.dampingScale() < cinematicDamping);
+            assertTrue(Spring.paced(100) > cinematicDelay);
+            Motion.setProfile(Motion.PROFILE_SNAPPY);
+            assertTrue(Motion.frequencyScale() > cinematicFrequency);
+            assertTrue(Motion.dampingScale() > cinematicDamping);
+            assertTrue(Spring.paced(100) < cinematicDelay);
+        } finally {
+            Motion.setProfile(before);
+        }
+    }
+
+    @Test
+    public void selectedProfileChangesTheActualSpringTrajectory() {
+        int before = Motion.profile();
+        try {
+            Motion.setProfile(Motion.PROFILE_CINEMATIC);
+            Spring cinematic = new Spring(0.0f, 0.40f, 0.80f).setValueThreshold(0.00001f);
+            cinematic.animateTo(1.0f);
+            cinematic.step(1.0f / 60.0f);
+            float cinematicValue = cinematic.value();
+
+            Motion.setProfile(Motion.PROFILE_LIQUID);
+            Spring liquid = new Spring(0.0f, 0.40f, 0.80f).setValueThreshold(0.00001f);
+            liquid.animateTo(1.0f);
+            liquid.step(1.0f / 60.0f);
+            assertTrue("Liquid changes the actual spring trajectory", liquid.value() < cinematicValue);
+
+            Motion.setProfile(Motion.PROFILE_SNAPPY);
+            Spring snappy = new Spring(0.0f, 0.40f, 0.80f).setValueThreshold(0.00001f);
+            snappy.animateTo(1.0f);
+            snappy.step(1.0f / 60.0f);
+            assertTrue("Snappy advances faster than Cinematic", snappy.value() > cinematicValue);
+        } finally {
+            Motion.setProfile(before);
+        }
+    }
+
+    @Test
     public void motionProfilesStayWithinStableRanges() {
         Motion[] profiles = {
                 Motion.PILL_GROW, Motion.PILL_DROP, Motion.PILL_RESIZE,
