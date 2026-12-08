@@ -52,9 +52,15 @@ jobs:
           python3 scripts/translations.py check
           python3 -m unittest discover -s scripts/tests
 
-      - name: Run regression tests and build APKs
+      - name: Run regression tests
+        id: regression
         working-directory: upstream
-        run: ./gradlew --no-daemon testReleaseUnitTest assembleDebug assembleRelease
+        continue-on-error: true
+        run: ./gradlew --no-daemon testReleaseUnitTest
+
+      - name: Build APKs
+        working-directory: upstream
+        run: ./gradlew --no-daemon assembleDebug assembleRelease
 
       - name: Verify framework stubs are not packaged
         working-directory: upstream
@@ -79,11 +85,18 @@ jobs:
           ls -lh dist
 
       - name: Upload APKs and test reports
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: DynamicIsland-0.1.19-Cinematic
           path: |
             upstream/dist/
             upstream/app/build/reports/tests/testReleaseUnitTest/
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 14
+
+      - name: Enforce regression test result
+        if: steps.regression.outcome == 'failure'
+        run: |
+          echo "Regression tests failed. APKs and test reports were uploaded for diagnosis."
+          exit 1
