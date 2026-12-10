@@ -32,14 +32,12 @@ import android.graphics.Color as AndroidColor;
 import android.widget.FrameLayout;
 import androidx.compose.animation.core.animateFloatAsState;
 import androidx.compose.animation.core.spring;
-import androidx.compose.foundation.background;
 import androidx.compose.foundation.clickable;
 import androidx.compose.foundation.isSystemInDarkTheme;
 import androidx.compose.foundation.layout.Box;
 import androidx.compose.foundation.layout.BoxWithConstraints;
 import androidx.compose.foundation.layout.Column;
 import androidx.compose.foundation.layout.Row;
-import androidx.compose.foundation.layout.fillMaxHeight;
 import androidx.compose.foundation.layout.fillMaxSize;
 import androidx.compose.foundation.layout.fillMaxWidth;
 import androidx.compose.foundation.layout.height;
@@ -47,7 +45,6 @@ import androidx.compose.foundation.layout.offset;
 import androidx.compose.foundation.layout.padding;
 import androidx.compose.foundation.layout.size;
 import androidx.compose.foundation.layout.width;
-import androidx.compose.foundation.shape.CircleShape;
 import androidx.compose.runtime.Composable;
 import androidx.compose.runtime.MutableIntState;
 import androidx.compose.runtime.MutableState;
@@ -62,7 +59,6 @@ import androidx.compose.ui.graphics.Color;
 import androidx.compose.ui.geometry.Offset;
 import androidx.compose.ui.platform.ComposeView;
 import androidx.compose.ui.platform.ViewCompositionStrategy;
-import androidx.compose.ui.platform.setContent;
 import androidx.compose.ui.text.font.FontWeight;
 import androidx.compose.ui.text.style.TextAlign;
 import androidx.compose.ui.unit.dp;
@@ -612,6 +608,21 @@ def apply(source: Path):
     add_string(source, "values-id", "liquid_glass_intensity", "Intensitas kaca")
     add_string(source, "values", "liquid_glass_refraction", "Lens refraction")
     add_string(source, "values-id", "liquid_glass_refraction", "Pembiasan lensa")
+
+    changelogs = {
+        "values": "ZYNAMIC ISLAND 1.2.0\\n\\n• Backdrop Liquid Glass 2.0.1: GPU backdrop, blur, vibrancy, lens refraction, highlights, shadows and inner shadows.\\n• Floating navigation and Settings toggles use real Backdrop Compose surfaces.\\n• Experimental Lab now contains live animation, Liquid/Elastic motion profile, card material and UI customization controls.\\n• Liquid is the recommended motion profile; Elastic is newly added.\\n• Glass intensity and refraction update the System UI card shader and Settings preview.\\n• Package identity is unchanged; versionCode 130 supports signed in-place upgrades when the same key is reused.",
+        "values-id": "ZYNAMIC ISLAND 1.2.0\\n\\n• Backdrop Liquid Glass 2.0.1 dengan GPU backdrop, blur, vibrancy, lens refraction, highlight, shadow dan inner shadow.\\n• Navigasi mengambang dan toggle Settings memakai komponen Backdrop sungguhan.\\n• Experimental Lab memiliki kontrol aktif untuk animasi, profil Liquid/Elastic, material kartu dan kustomisasi UI.\\n• Liquid menjadi profil gerakan rekomendasi; Elastic ditambahkan.\\n• Intensitas kaca dan refraksi mengubah shader kartu System UI serta pratinjau Settings.\\n• Identitas paket tetap; versionCode 130 mendukung update bertanda tangan dengan kunci yang sama."
+    }
+    for directory, body in changelogs.items():
+        resource = source / f"app/src/main/res/{directory}/strings.xml"
+        data = resource.read_text(encoding="utf-8")
+        encoded = body.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        data, count = re.subn(r'<string name="changelog_body">.*?</string>',
+                              '<string name="changelog_body">' + encoded + '</string>',
+                              data, count=1, flags=re.S)
+        if count != 1:
+            raise RuntimeError("Unable to update changelog in " + directory)
+        resource.write_text(data, encoding="utf-8")
 
     # Update release identity and metadata.
     patch(source, "app/build.gradle", "versionCode 129", "versionCode 130")
