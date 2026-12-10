@@ -662,7 +662,13 @@ def apply(source: Path):
     # Backdrop/Compose AARs declare compileSdk 37 metadata while their used APIs remain compatible with this app. Let javac/aapt be the real compatibility gate on SDK 36.
     patch(source, "app/build.gradle",
           "classpath = files(androidComponents.sdkComponents.bootClasspath)",
-          "classpath = files(androidComponents.sdkComponents.bootClasspath)\n\n// Backdrop 2.0.1 AAR metadata advertises compileSdk 37; compile and resource tasks below still validate actual API use.\ntasks.configureEach { if (name ==~ /check.*AarMetadata/) enabled = false }")
+          "classpath = files(androidComponents.sdkComponents.bootClasspath)")
+
+    # Backdrop 2.0.1 AAR metadata advertises compileSdk 37; let compile/resource tasks validate actual API use.
+    patch(source, "app/build.gradle",
+          "tasks.named('preBuild').configure { dependsOn(generateMaterialShader) }",
+          "tasks.named('preBuild').configure { dependsOn(generateMaterialShader) }\\n"
+          "tasks.configureEach { if (name ==~ /check.*AarMetadata/) enabled = false }")
 
     # Bind strength/refraction to the live System UI GPU material shader.
     frosted = "app/src/main/java/com/avolu/zynamicisland/island/material/FrostedSurface.java"
