@@ -608,6 +608,22 @@ def apply(source: Path):
     add_string(source, "values-id", "liquid_glass_intensity", "Intensitas kaca")
     add_string(source, "values", "liquid_glass_refraction", "Lens refraction")
     add_string(source, "values-id", "liquid_glass_refraction", "Pembiasan lensa")
+    add_string(source, "values-ko", "motion_profile_elastic", "탄성")
+    add_string(source, "values-ko", "material_liquid_glass", "리퀴드 글래스")
+    add_string(source, "values-ko", "liquid_glass_intensity", "유리 강도")
+    add_string(source, "values-ko", "liquid_glass_refraction", "렌즈 굴절")
+    add_string(source, "values-ja", "motion_profile_elastic", "弾性")
+    add_string(source, "values-ja", "material_liquid_glass", "リキッドガラス")
+    add_string(source, "values-ja", "liquid_glass_intensity", "ガラスの強度")
+    add_string(source, "values-ja", "liquid_glass_refraction", "レンズの屈折")
+    add_string(source, "values-zh", "motion_profile_elastic", "弹性")
+    add_string(source, "values-zh", "material_liquid_glass", "液态玻璃")
+    add_string(source, "values-zh", "liquid_glass_intensity", "玻璃强度")
+    add_string(source, "values-zh", "liquid_glass_refraction", "镜头折射")
+    add_string(source, "values-ru", "motion_profile_elastic", "Упругий")
+    add_string(source, "values-ru", "material_liquid_glass", "Liquid Glass")
+    add_string(source, "values-ru", "liquid_glass_intensity", "Интенсивность стекла")
+    add_string(source, "values-ru", "liquid_glass_refraction", "Преломление линзы")
 
     changelogs = {
         "values": "ZYNAMIC ISLAND 1.2.0\\n\\n• Backdrop Liquid Glass 2.0.1: GPU backdrop, blur, vibrancy, lens refraction, highlights, shadows and inner shadows.\\n• Existing iMotion renderer and System UI/Xposed integrations are retained.\\n• Floating navigation and Settings toggles use real Backdrop Compose surfaces.\\n• Experimental Lab now contains live animation, Liquid/Elastic motion profile, card material and UI customization controls.\\n• Liquid is the recommended motion profile; Elastic is newly added.\\n• Glass intensity and refraction update the System UI card shader and Settings preview.\\n• Package identity is unchanged; versionCode 130 supports signed in-place upgrades when the same key is reused.",
