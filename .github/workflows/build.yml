@@ -68,6 +68,10 @@ jobs:
       - name: Apply real Backdrop Liquid Glass engine, live controls and System UI material
         run: python3 scripts/apply_liquid_glass.py upstream
 
+      - name: Restore legacy Android source-set provider compatibility
+        working-directory: upstream
+        run: echo "android.sourceset.disallowProvider=false" >> gradle.properties
+
       - name: Install Android SDK packages
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
