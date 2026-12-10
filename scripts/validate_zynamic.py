@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the standalone Zynamic Island 1.1.0 package, Xposed wiring and live settings path."""
+"""Validate Zynamic Island 1.2.0 Liquid Glass integration, preview wiring and Xposed runtime."""
 from pathlib import Path
 import sys
 import xml.etree.ElementTree as ET
@@ -22,17 +22,20 @@ required = [
     root / "app/src/main/java/com/avolu/zynamicisland/island/view/IMode.java",
     root / "app/src/main/java/com/avolu/zynamicisland/settings/FloatingPillNavigation.java",
     root / "app/src/main/java/com/avolu/zynamicisland/settings/ExperimentalLab.java",
+    root / "app/src/main/java/com/avolu/zynamicisland/settings/LiquidGlassComposeBridge.kt",
+    root / "app/src/main/java/com/avolu/zynamicisland/settings/LiquidGlassTuningScreen.java",
     root / "app/src/test/java/com/avolu/zynamicisland/settings/ExperimentalLabCatalogTest.java",
+    root / "app/src/test/java/com/avolu/zynamicisland/island/graphics/LiquidProfileDefaultTest.java",
     root / "app/src/main/assets/xposed_init",
-    root / "docs/release-notes/1.1.0-zynamic-island.md",
+    root / "docs/release-notes/1.2.0-zynamic-island.md",
 ]
 missing = [str(p) for p in required if not p.is_file()]
 if missing:
     raise SystemExit("Missing standalone Zynamic files: " + ", ".join(missing))
 
 gradle = (root / "app/build.gradle").read_text(encoding="utf-8")
-for token in (f"namespace '{package}'", f"applicationId '{package}'", "versionCode 129",
-              "getOrElse('1.1.0 Zynamic Island')"):
+for token in (f"namespace '{package}'", f"applicationId '{package}'", "versionCode 130",
+              "getOrElse('1.2.0 Zynamic Island')"):
     if token not in gradle:
         raise SystemExit("Gradle identity/version check failed: " + token)
 
@@ -56,7 +59,9 @@ if strings.get("app_name") != "Zynamic Island":
 if "iMotion" not in strings.get("changelog_body", ""):
     raise SystemExit("1.1.0 changelog does not describe the live renderer")
 if "Experimental Lab" not in strings.get("changelog_body", ""):
-    raise SystemExit("1.1.0 changelog does not describe Experimental Lab")
+    raise SystemExit("Changelog does not describe Experimental Lab")
+if "Liquid Glass" not in strings.get("changelog_body", ""):
+    raise SystemExit("Changelog does not describe Backdrop Liquid Glass")
 
 locales = ET.parse(root / "app/src/main/res/xml/locales_config.xml").getroot()
 if not any(node.get(android + "name") == "id" for node in locales.findall("locale")):
@@ -93,20 +98,45 @@ if 'runGroup("init"' not in system_ui_hooks or "IslandController.init(app, cl)" 
 if "ModuleSettings.setOnSwitchesChanged" not in island_controller:
     raise SystemExit("System UI controller does not subscribe to live setting changes")
 
+bridge = (root / "app/src/main/java/com/avolu/zynamicisland/settings/LiquidGlassComposeBridge.kt").read_text(encoding="utf-8")
+one_ui = (root / "app/src/main/java/com/avolu/zynamicisland/settings/OneUi.java").read_text(encoding="utf-8")
+motion = (root / "app/src/main/java/com/avolu/zynamicisland/island/graphics/Motion.java").read_text(encoding="utf-8")
+frosted_surface = (root / "app/src/main/java/com/avolu/zynamicisland/island/material/FrostedSurface.java").read_text(encoding="utf-8")
+shader = (root / "app/src/main/resources/com/avolu/zynamicisland/material/frosted.agsl").read_text(encoding="utf-8")
+if "ModuleSettings.configurePreview(prefs);" not in settings_activity:
+    raise SystemExit("Settings preview does not reload renderer configuration")
+if "LiquidGlassToggleHost" not in one_ui:
+    raise SystemExit("Settings toggles are not wired to Liquid Glass")
+for token in ("drawBackdrop(", "lens(", "blur(", "vibrancy()", "LiquidNavigation", "LiquidSwitch"):
+    if token not in bridge:
+        raise SystemExit("Backdrop Compose integration missing: " + token)
+for token in ("PROFILE_ELASTIC", "activeProfile = PROFILE_LIQUID"):
+    if token not in motion:
+        raise SystemExit("Liquid/Elastic motion profiles are not active: " + token)
+for token in ("liquidGlassStrength", "liquidGlassRefraction"):
+    if token not in frosted_surface or token not in shader:
+        raise SystemExit("System UI glass material control is not wired: " + token)
+if "applyMotionProfile(settings);" not in module_settings:
+    raise SystemExit("Preview process does not apply the selected motion profile")
+if "io.github.kyant0:backdrop:2.0.1" not in (root / "app/build.gradle").read_text(encoding="utf-8"):
+    raise SystemExit("Backdrop 2.0.1 dependency is missing")
+if "org.jetbrains.kotlin.plugin.compose" not in (root / "app/build.gradle").read_text(encoding="utf-8"):
+    raise SystemExit("Compose compiler plugin is missing")
+
 floating = (root / "app/src/main/java/com/avolu/zynamicisland/settings/FloatingPillNavigation.java").read_text(encoding="utf-8")
 lab = (root / "app/src/main/java/com/avolu/zynamicisland/settings/ExperimentalLab.java").read_text(encoding="utf-8")
-if "Beranda" not in floating or "Setelan" not in floating or "setElevation" not in floating:
-    raise SystemExit("Floating pill navigation is incomplete")
-if "featureCount()" not in lab or "lab_queue_" not in lab or "belum aktif di System UI" not in lab:
-    raise SystemExit("Experimental Lab catalog or safe queue behaviour is missing")
+if "LiquidGlassNavigationHost" not in floating:
+    raise SystemExit("Floating navigation is not using the Liquid Glass Compose host")
+if "featureCount()" not in lab or "lab_queue_" not in lab or "LiquidGlassTuningScreen" not in lab or "new AnimationSpeedSlider" not in lab:
+    raise SystemExit("Experimental Lab live controls or prototype queue are missing")
 if "this::experimentalPage" not in settings_activity or "new FloatingPillNavigation" not in settings_activity:
     raise SystemExit("Floating navigation does not expose the Experimental tab")
-if "versionCode 129" not in gradle or "getOrElse('1.1.0 Zynamic Island')" not in gradle:
-    raise SystemExit("1.1.0 build number/version is not incremented")
+if "versionCode 130" not in gradle or "getOrElse('1.2.0 Zynamic Island')" not in gradle:
+    raise SystemExit("1.2.0 build number/version is not incremented")
 
 # No old namespace is allowed in executable app sources, manifest, Gradle, assets or resource paths.
 scan_roots = [root / "app/src", root / "app/build.gradle"]
-extensions = {".java", ".xml", ".gradle", ".properties", ".agsl", ".txt"}
+extensions = {".java", ".kt", ".xml", ".gradle", ".properties", ".agsl", ".txt"}
 for entry_path in scan_roots:
     files = [entry_path] if entry_path.is_file() else list(entry_path.rglob("*"))
     for file in files:
@@ -119,4 +149,4 @@ for entry_path in scan_roots:
         if old_package in data or "dev/android/dynamicisland" in data:
             raise SystemExit("Old package identity remains in executable source: " + str(file.relative_to(root)))
 
-print("Zynamic Island 1.1.0 standalone namespace, Xposed entry/scope, provider propagation, iMotion defaults and artwork: OK")
+print("Zynamic Island 1.2.0 standalone identity, Backdrop Liquid Glass UI, live preview, Liquid/Elastic profiles, System UI shader and Xposed runtime: OK")
