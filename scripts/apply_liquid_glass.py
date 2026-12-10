@@ -474,7 +474,7 @@ def apply(source: Path):
           "    private static volatile int liquidGlassRefraction = LIQUID_GLASS_REFRACTION_DEFAULT;")
     patch(source, settings,
           "    private static volatile int motionProfile = com.avolu.zynamicisland.island.graphics.Motion.PROFILE_CINEMATIC;",
-          "    private static volatile int motionProfile = dev.android.dynamicisland.island.graphics.Motion.PROFILE_LIQUID;")
+          "    private static volatile int motionProfile = com.avolu.zynamicisland.island.graphics.Motion.PROFILE_LIQUID;")
     patch(source, settings,
           "            materialStyle = readMaterialStyle(source);\n            legacyAnimation",
           "            materialStyle = readMaterialStyle(source);\n            readLiquidGlassSettings(source);\n            legacyAnimation")
@@ -501,10 +501,10 @@ def apply(source: Path):
     # Both System UI and preview clamp the new profile range and prefer Liquid.
     patch(source, settings,
           "Math.min(com.avolu.zynamicisland.island.graphics.Motion.PROFILE_SOFT,",
-          "Math.min(dev.android.dynamicisland.island.graphics.Motion.PROFILE_ELASTIC,")
+          "Math.min(com.avolu.zynamicisland.island.graphics.Motion.PROFILE_ELASTIC,")
     patch(source, settings,
           "source.getInt(KEY_MOTION_PROFILE, com.avolu.zynamicisland.island.graphics.Motion.PROFILE_CINEMATIC)",
-          "source.getInt(KEY_MOTION_PROFILE, dev.android.dynamicisland.island.graphics.Motion.PROFILE_LIQUID)")
+          "source.getInt(KEY_MOTION_PROFILE, com.avolu.zynamicisland.island.graphics.Motion.PROFILE_LIQUID)")
     patch(source, settings,
           "    public static void configurePreview(SharedPreferences settings) {\n        previewProcess = true;\n",
           "    public static void configurePreview(SharedPreferences settings) {\n        previewProcess = true;\n"
