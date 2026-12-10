@@ -654,6 +654,11 @@ def apply(source: Path):
     data = p.read_text(encoding="utf-8").replace('"1.1.0",ZynamicBrand.VERSION', '"1.2.0",ZynamicBrand.VERSION').replace('"1.1.0 Zynamic Island",ZynamicBrand.VERSION_NAME', '"1.2.0 Zynamic Island",ZynamicBrand.VERSION_NAME')
     p.write_text(data, encoding="utf-8")
 
+    # AGP 8.9 removed the legacy android.bootClasspath DSL property.
+    patch(source, "app/build.gradle",
+          "classpath = files(providers.provider { android.bootClasspath })",
+          "classpath = files(androidComponents.sdkComponents.bootClasspath)")
+
     # Bind strength/refraction to the live System UI GPU material shader.
     frosted = "app/src/main/java/com/avolu/zynamicisland/island/material/FrostedSurface.java"
     patch(source, frosted,
