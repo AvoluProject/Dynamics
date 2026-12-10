@@ -468,7 +468,7 @@ def apply(source: Path):
           "    public static final int LIQUID_GLASS_INTENSITY_DEFAULT = 88;\n"
           "    public static final int LIQUID_GLASS_REFRACTION_DEFAULT = 76;")
     patch(source, settings,
-          "    private static volatile int materialStyle = MATERIAL_CLASSIC;",
+          "    private static volatile int materialStyle = MATERIAL_FROSTED;",
           "    private static volatile int materialStyle = MATERIAL_LIQUID_GLASS;\n"
           "    private static volatile int liquidGlassIntensity = LIQUID_GLASS_INTENSITY_DEFAULT;\n"
           "    private static volatile int liquidGlassRefraction = LIQUID_GLASS_REFRACTION_DEFAULT;")
@@ -482,7 +482,7 @@ def apply(source: Path):
           "        materialStyle = readMaterialStyle(settings);\n        torchStyle",
           "        materialStyle = readMaterialStyle(settings);\n        readLiquidGlassSettings(settings);\n        applyMotionProfile(settings);\n        torchStyle")
     patch(source, settings,
-          "        return source.getInt(KEY_MATERIAL_STYLE, MATERIAL_CLASSIC) == MATERIAL_FROSTED ? MATERIAL_FROSTED : MATERIAL_CLASSIC;\n    }\n    public static boolean frostedMaterial() { ensureStarted(); return materialStyle == MATERIAL_FROSTED; }",
+          "        return source.getInt(KEY_MATERIAL_STYLE, MATERIAL_FROSTED) == MATERIAL_FROSTED ? MATERIAL_FROSTED : MATERIAL_CLASSIC;\n    }\n    public static boolean frostedMaterial() { ensureStarted(); return materialStyle == MATERIAL_FROSTED; }",
           "        int style = source.getInt(KEY_MATERIAL_STYLE, MATERIAL_LIQUID_GLASS);\n"
           "        return style == MATERIAL_FROSTED || style == MATERIAL_CLASSIC || style == MATERIAL_LIQUID_GLASS ? style : MATERIAL_LIQUID_GLASS;\n"
           "    }\n"
