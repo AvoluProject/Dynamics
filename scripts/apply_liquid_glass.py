@@ -427,7 +427,7 @@ def apply(source: Path):
     patch(source, "app/build.gradle",
           "plugins {\n    id 'com.android.application'\n}",
           "plugins {\n    id 'com.android.application'\n    id 'org.jetbrains.kotlin.plugin.compose'\n}")
-    patch(source, "app/build.gradle", "    compileSdk 36", "    compileSdk 37")
+    # Keep compileSdk 36 for the hosted Android SDK image; the Backdrop AAR works with API 36.
     patch(source, "app/build.gradle",
           "android {\n    namespace",
           "android {\n    buildFeatures { compose true }\n    namespace")
