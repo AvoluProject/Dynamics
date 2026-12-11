@@ -28,6 +28,14 @@ jobs:
           ref: 0d52b9de77a64cbd6e073d688b240efba6a50643
           path: upstream
           persist-credentials: false
+      - name: Checkout exact AndroidLiquidGlass 2.0.1 source
+        uses: actions/checkout@v4
+        with:
+          repository: Kyant0/AndroidLiquidGlass
+          ref: 2.0.1
+          path: liquidglass
+          persist-credentials: false
+
 
       - name: Prepare debug signing directory
         run: mkdir -p ~/.android
@@ -67,6 +75,8 @@ jobs:
 
       - name: Apply real Backdrop Liquid Glass engine, live controls and System UI material
         run: python3 scripts/apply_liquid_glass.py upstream
+      - name: Copy original AndroidLiquidGlass 2.0.1 catalog components
+        run: python3 scripts/apply_backdrop_reference.py upstream liquidglass
 
       - name: Restore legacy Android source-set provider compatibility
         working-directory: upstream
@@ -84,7 +94,7 @@ jobs:
           python3 -m unittest discover -s scripts/tests
 
       - name: Validate Zynamic identity and launcher assets
-        run: python3 scripts/validate_zynamic.py upstream
+        run: python3 scripts/validate_zynamic.py upstream liquidglass
 
       - name: Run engine, gesture, branding and standalone identity tests
         working-directory: upstream

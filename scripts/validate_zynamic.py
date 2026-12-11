@@ -5,6 +5,9 @@ import sys
 import xml.etree.ElementTree as ET
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "upstream")
+vendor = Path(sys.argv[2]) if len(sys.argv) > 2 else None
+if vendor is None:
+    raise SystemExit("AndroidLiquidGlass 2.0.1 source checkout is required")
 android = "{http://schemas.android.com/apk/res/android}"
 package = "com.avolu.zynamicisland"
 old_package = "dev.android.dynamicisland"
@@ -24,6 +27,15 @@ required = [
     root / "app/src/main/java/com/avolu/zynamicisland/settings/ExperimentalLab.java",
     root / "app/src/main/java/com/avolu/zynamicisland/settings/LiquidGlassComposeBridge.kt",
     root / "app/src/main/java/com/avolu/zynamicisland/settings/LiquidGlassTuningScreen.java",
+    root / "app/src/main/java/com/avolu/zynamicisland/settings/LiquidGlassBackdropCapture.java",
+    root / "app/src/main/java/com/kyant/backdrop/catalog/components/LiquidBottomTabs.kt",
+    root / "app/src/main/java/com/kyant/backdrop/catalog/components/LiquidBottomTab.kt",
+    root / "app/src/main/java/com/kyant/backdrop/catalog/components/LiquidToggle.kt",
+    root / "app/src/main/java/com/kyant/backdrop/catalog/components/LiquidSlider.kt",
+    root / "app/src/main/java/com/kyant/backdrop/catalog/components/LiquidButton.kt",
+    root / "app/src/main/java/com/kyant/backdrop/catalog/utils/DampedDragAnimation.kt",
+    root / "app/src/main/java/com/kyant/backdrop/catalog/utils/InteractiveHighlight.kt",
+    root / "app/src/main/java/com/kyant/backdrop/catalog/utils/DragGestureInspector.kt",
     root / "app/src/test/java/com/avolu/zynamicisland/settings/ExperimentalLabCatalogTest.java",
     root / "app/src/test/java/com/avolu/zynamicisland/island/graphics/LiquidProfileDefaultTest.java",
     root / "app/src/main/assets/xposed_init",
@@ -110,7 +122,7 @@ if "ModuleSettings.configurePreview(prefs);" not in settings_activity:
     raise SystemExit("Settings preview does not reload renderer configuration")
 if "LiquidGlassToggleHost" not in one_ui:
     raise SystemExit("Settings toggles are not wired to Liquid Glass")
-for token in ("drawBackdrop(", "lens(", "blur(", "vibrancy()", "LiquidNavigation", "LiquidSwitch"):
+for token in ("LiquidBottomTabs(", "LiquidBottomTab(", "LiquidToggle(", "LiquidSlider(", "layerBackdrop(", "LiquidGlassBackdropCapture.capture("):
     if token not in bridge:
         raise SystemExit("Backdrop Compose integration missing: " + token)
 for token in ("PROFILE_ELASTIC", "activeProfile = PROFILE_LIQUID"):
@@ -121,6 +133,26 @@ for token in ("liquidGlassStrength", "liquidGlassRefraction"):
         raise SystemExit("System UI glass material control is not wired: " + token)
 if "applyMotionProfile(settings);" not in module_settings:
     raise SystemExit("Preview process does not apply the selected motion profile")
+capture = (root / "app/src/main/java/com/avolu/zynamicisland/settings/LiquidGlassBackdropCapture.java").read_text(encoding="utf-8")
+if "decor.draw(canvas)" not in capture or "target.getGlobalVisibleRect(targetRect)" not in capture or "MAX_EDGE = 1280" not in capture:
+    raise SystemExit("Live Android view-tree backdrop capture is missing")
+if "Brush.linearGradient" in bridge or "drawCircle(" in bridge or "LiquidNavigation(" in bridge or "LiquidSwitch(" in bridge:
+    raise SystemExit("Handmade gradient-based glass replacement is still present")
+
+component_pairs = [
+    ("app/src/commonMain/kotlin/com/kyant/backdrop/catalog/components/LiquidBottomTabs.kt", "app/src/main/java/com/kyant/backdrop/catalog/components/LiquidBottomTabs.kt"),
+    ("app/src/commonMain/kotlin/com/kyant/backdrop/catalog/components/LiquidBottomTab.kt", "app/src/main/java/com/kyant/backdrop/catalog/components/LiquidBottomTab.kt"),
+    ("app/src/commonMain/kotlin/com/kyant/backdrop/catalog/components/LiquidToggle.kt", "app/src/main/java/com/kyant/backdrop/catalog/components/LiquidToggle.kt"),
+    ("app/src/commonMain/kotlin/com/kyant/backdrop/catalog/components/LiquidSlider.kt", "app/src/main/java/com/kyant/backdrop/catalog/components/LiquidSlider.kt"),
+    ("app/src/commonMain/kotlin/com/kyant/backdrop/catalog/components/LiquidButton.kt", "app/src/main/java/com/kyant/backdrop/catalog/components/LiquidButton.kt"),
+    ("app/src/commonMain/kotlin/com/kyant/backdrop/catalog/utils/DampedDragAnimation.kt", "app/src/main/java/com/kyant/backdrop/catalog/utils/DampedDragAnimation.kt"),
+    ("app/src/commonMain/kotlin/com/kyant/backdrop/catalog/utils/InteractiveHighlight.kt", "app/src/main/java/com/kyant/backdrop/catalog/utils/InteractiveHighlight.kt"),
+    ("app/src/commonMain/kotlin/com/kyant/backdrop/catalog/utils/DragGestureInspector.kt", "app/src/main/java/com/kyant/backdrop/catalog/utils/DragGestureInspector.kt"),
+]
+for original, copied in component_pairs:
+    if (vendor / original).read_bytes() != (root / copied).read_bytes():
+        raise SystemExit("AndroidLiquidGlass 2.0.1 source is not byte-identical: " + copied)
+
 if "io.github.kyant0:backdrop:2.0.1" not in (root / "app/build.gradle").read_text(encoding="utf-8"):
     raise SystemExit("Backdrop 2.0.1 dependency is missing")
 if "org.jetbrains.kotlin.plugin.compose" not in (root / "app/build.gradle").read_text(encoding="utf-8"):
