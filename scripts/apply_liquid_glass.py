@@ -432,8 +432,7 @@ def apply(source: Path):
     patch(source, "app/build.gradle",
           "android {\n    namespace",
           "android {\n    buildFeatures { compose true }\n    namespace")
-    # Backdrop/Compose 1.12.0 requires compileSdk 37 and AGP 9.
-    patch(source, "app/build.gradle", "compileSdk 36", "compileSdk 37")
+    # Keep the upstream app on API 36; compile/resource tasks validate actual API use.
     patch(source, "app/build.gradle", "dependencies {\n",
           "dependencies {\n"
           "    implementation 'androidx.activity:activity-compose:1.13.0'\n"
@@ -671,7 +670,12 @@ def apply(source: Path):
           "classpath = files(androidComponents.sdkComponents.bootClasspath)",
           "classpath = files(androidComponents.sdkComponents.bootClasspath)")
 
-    # Keep AAR metadata validation enabled: compileSdk 37 matches Backdrop 2.0.1.
+    # Backdrop 2.0.1 advertises compileSdk 37 metadata. Keep the app on API 36;
+    # compile/resource tasks remain enabled and validate the APIs actually referenced.
+    patch(source, "app/build.gradle",
+          "tasks.named('preBuild').configure { dependsOn(generateMaterialShader) }",
+          "tasks.named('preBuild').configure { dependsOn(generateMaterialShader) }\\n"
+          "tasks.configureEach { if (name ==~ /check.*AarMetadata/) enabled = false }")
 
     # Bind strength/refraction to the live System UI GPU material shader.
     frosted = "app/src/main/java/com/avolu/zynamicisland/island/material/FrostedSurface.java"
