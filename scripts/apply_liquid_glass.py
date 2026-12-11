@@ -542,6 +542,10 @@ def apply(source: Path):
 
     # The live preview now re-reads the same saved profile/material values before replaying a card.
     activity = "app/src/main/java/com/avolu/zynamicisland/settings/SettingsActivity.java"
+    # ComposeView needs the lifecycle/saved-state owners supplied by ComponentActivity.
+    patch(source, activity, "import android.app.Activity;", "import androidx.activity.ComponentActivity;")
+    patch(source, activity, "public final class SettingsActivity extends Activity {",
+          "public final class SettingsActivity extends ComponentActivity {")
     patch(source, activity,
           "    void refreshPreview(int sample) {\n        if (preview != null && previewFrame.getVisibility() == View.VISIBLE) preview.refresh(sample);\n    }",
           "    void refreshPreview(int sample) {\n        ModuleSettings.configurePreview(prefs);\n"
