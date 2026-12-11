@@ -16,6 +16,17 @@ COMPONENTS = (
 )
 UTILITIES = ("DampedDragAnimation.kt", "InteractiveHighlight.kt", "DragGestureInspector.kt")
 
+# The catalog's KMP expect/actual frame clock is adapted to Android's Compose frame clock.
+# The catalog components above remain copied verbatim.
+ANDROID_FRAME_CLOCK = r"""package com.kyant.backdrop.catalog.utils
+
+import androidx.compose.runtime.withFrameNanos
+
+suspend fun awaitFrame() {
+    withFrameNanos { }
+}
+"""
+
 BRIDGE = r'''package com.avolu.zynamicisland.settings
 
 import android.app.Activity
@@ -459,6 +470,9 @@ def copy_original(vendor: Path, app: Path) -> None:
     for name in UTILITIES:
         if (utility_target / name).read_bytes() != (utility_source / name).read_bytes():
             raise RuntimeError(f"Helper was altered during copy: {name}")
+    # DampedDragAnimation is the exact upstream file; its KMP expect function is supplied
+    # by this Android-only frame-clock adapter because the host app is not a KMP project.
+    (utility_target / "AndroidFrameClock.kt").write_text(ANDROID_FRAME_CLOCK, encoding="utf-8")
 
 def append_notice(root: Path) -> None:
     notice = root / "THIRD_PARTY_NOTICES.md"
