@@ -422,7 +422,7 @@ def apply(source: Path):
     # Bring the build stack in line with the exact Android Liquid Glass 2.0.1 project supplied.
     patch(source, "build.gradle",
           "id 'com.android.application' version '8.9.1' apply false",
-          "id 'com.android.application' version '9.3.2' apply false\n    id 'org.jetbrains.kotlin.plugin.compose' version '2.4.10' apply false")
+          "id 'com.android.application' version '9.5.0' apply false\n    id 'org.jetbrains.kotlin.plugin.compose' version '2.4.10' apply false")
     patch(source, "gradle/wrapper/gradle-wrapper.properties",
           "gradle-8.14.3-bin.zip", "gradle-9.7.1-bin.zip")
     patch(source, "app/build.gradle",
@@ -432,6 +432,8 @@ def apply(source: Path):
     patch(source, "app/build.gradle",
           "android {\n    namespace",
           "android {\n    buildFeatures { compose true }\n    namespace")
+    # Backdrop/Compose 1.12.0 requires compileSdk 37 and AGP 9.
+    patch(source, "app/build.gradle", "compileSdk 36", "compileSdk 37")
     patch(source, "app/build.gradle", "dependencies {\n",
           "dependencies {\n"
           "    implementation 'androidx.activity:activity-compose:1.13.0'\n"
@@ -669,11 +671,7 @@ def apply(source: Path):
           "classpath = files(androidComponents.sdkComponents.bootClasspath)",
           "classpath = files(androidComponents.sdkComponents.bootClasspath)")
 
-    # Backdrop 2.0.1 AAR metadata advertises compileSdk 37; let compile/resource tasks validate actual API use.
-    patch(source, "app/build.gradle",
-          "tasks.named('preBuild').configure { dependsOn(generateMaterialShader) }",
-          "tasks.named('preBuild').configure { dependsOn(generateMaterialShader) }\n"
-          "tasks.configureEach { if (name ==~ /check.*AarMetadata/) enabled = false }")
+    # Keep AAR metadata validation enabled: compileSdk 37 matches Backdrop 2.0.1.
 
     # Bind strength/refraction to the live System UI GPU material shader.
     frosted = "app/src/main/java/com/avolu/zynamicisland/island/material/FrostedSurface.java"
