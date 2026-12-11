@@ -34,6 +34,7 @@ required = [
     root / "app/src/main/java/com/kyant/backdrop/catalog/components/LiquidSlider.kt",
     root / "app/src/main/java/com/kyant/backdrop/catalog/components/LiquidButton.kt",
     root / "app/src/main/java/com/kyant/backdrop/catalog/utils/DampedDragAnimation.kt",
+    root / "app/src/main/java/com/kyant/backdrop/catalog/utils/AndroidFrameClock.kt",
     root / "app/src/main/java/com/kyant/backdrop/catalog/utils/InteractiveHighlight.kt",
     root / "app/src/main/java/com/kyant/backdrop/catalog/utils/DragGestureInspector.kt",
     root / "app/src/test/java/com/avolu/zynamicisland/settings/ExperimentalLabCatalogTest.java",
@@ -152,6 +153,12 @@ component_pairs = [
 for original, copied in component_pairs:
     if (vendor / original).read_bytes() != (root / copied).read_bytes():
         raise SystemExit("AndroidLiquidGlass 2.0.1 source is not byte-identical: " + copied)
+
+frame_clock = (root / "app/src/main/java/com/kyant/backdrop/catalog/utils/AndroidFrameClock.kt").read_text(encoding="utf-8")
+if "withFrameNanos" not in frame_clock or "suspend fun awaitFrame()" not in frame_clock:
+    raise SystemExit("Android Compose frame-clock adapter is missing")
+if "actual suspend fun awaitFrame" in frame_clock:
+    raise SystemExit("KMP actual frame-clock source cannot be used directly in the Android app source set")
 
 if "io.github.kyant0:backdrop:2.0.1" not in (root / "app/build.gradle").read_text(encoding="utf-8"):
     raise SystemExit("Backdrop 2.0.1 dependency is missing")
