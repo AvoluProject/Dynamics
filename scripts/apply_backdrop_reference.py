@@ -309,8 +309,8 @@ public final class LiquidGlassBackdropCapture {
     private static int cachedHeight;
     private static int cachedOriginX;
     private static int cachedOriginY;
-    private static final int MAX_EDGE = 1280;
-    private static final long CACHE_MS = 180L;
+    private static final int MAX_EDGE = 1024;
+    private static final long CACHE_MS = 220L;
 
     private LiquidGlassBackdropCapture() { }
 
@@ -322,14 +322,20 @@ public final class LiquidGlassBackdropCapture {
     public static synchronized void unregister(View host) {
         HOSTS.remove(host);
         cachedAt = 0L;
+        if (HOSTS.isEmpty() && cachedFrame != null && !cachedFrame.isRecycled()) {
+            cachedFrame.recycle();
+            cachedFrame = null;
+        }
     }
 
     public static synchronized Bitmap capture(Activity activity, View target) {
-        if (activity == null || target == null || activity.isFinishing() || activity.isDestroyed()) return null;
+        if (activity == null || target == null || activity.isFinishing() || activity.isDestroyed()
+                || activity.getWindow() == null || !target.isAttachedToWindow()) return null;
+        View decor = activity.getWindow().getDecorView();
+        if (decor == null || decor.getWindowVisibility() != View.VISIBLE) return null;
         Rect targetRect = new Rect();
         if (!target.getGlobalVisibleRect(targetRect) || targetRect.isEmpty()) return null;
 
-        View decor = activity.getWindow().getDecorView();
         int[] origin = new int[2];
         decor.getLocationOnScreen(origin);
         int width = decor.getWidth();
@@ -337,7 +343,7 @@ public final class LiquidGlassBackdropCapture {
         if (width <= 0 || height <= 0) return null;
 
         long now = SystemClock.elapsedRealtime();
-        if (cachedFrame == null || now - cachedAt > CACHE_MS ||
+        if (cachedFrame == null || cachedFrame.isRecycled() || now - cachedAt > CACHE_MS ||
                 cachedWidth != width || cachedHeight != height ||
                 cachedOriginX != origin[0] || cachedOriginY != origin[1]) {
             captureDecor(decor, width, height, origin[0], origin[1]);
@@ -356,7 +362,7 @@ public final class LiquidGlassBackdropCapture {
 
         try {
             return Bitmap.createBitmap(cachedFrame, left, top, right - left, bottom - top);
-        } catch (IllegalArgumentException ignored) {
+        } catch (RuntimeException | OutOfMemoryError ignored) {
             return null;
         }
     }
@@ -380,7 +386,7 @@ public final class LiquidGlassBackdropCapture {
             Canvas canvas = new Canvas(frame);
             canvas.scale(scale, scale);
             decor.draw(canvas);
-        } catch (RuntimeException ignored) {
+        } catch (RuntimeException | OutOfMemoryError ignored) {
             if (frame != null && !frame.isRecycled()) frame.recycle();
             frame = null;
         } finally {
