@@ -79,6 +79,9 @@ for filename in ("zynamic_foreground.xml", "zynamic_monochrome.xml"):
 module_settings = (root / "app/src/main/java/com/avolu/zynamicisland/settings/ModuleSettings.java").read_text(encoding="utf-8")
 settings_provider = (root / "app/src/main/java/com/avolu/zynamicisland/settings/SettingsProvider.java").read_text(encoding="utf-8")
 settings_activity = (root / "app/src/main/java/com/avolu/zynamicisland/settings/SettingsActivity.java").read_text(encoding="utf-8")
+
+if "import androidx.activity.ComponentActivity;" not in settings_activity or "extends ComponentActivity" not in settings_activity:
+    raise SystemExit("Compose host lifecycle check failed: SettingsActivity must provide ComponentActivity view-tree owners")
 system_ui_hooks = (root / "app/src/main/java/com/avolu/zynamicisland/xposed/hooks/SystemUiHooks.java").read_text(encoding="utf-8")
 island_controller = (root / "app/src/main/java/com/avolu/zynamicisland/island/IslandController.java").read_text(encoding="utf-8")
 
