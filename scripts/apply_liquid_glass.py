@@ -674,7 +674,7 @@ def apply(source: Path):
     # compile/resource tasks remain enabled and validate the APIs actually referenced.
     patch(source, "app/build.gradle",
           "tasks.named('preBuild').configure { dependsOn(generateMaterialShader) }",
-          "tasks.named('preBuild').configure { dependsOn(generateMaterialShader) }\\n"
+          "tasks.named('preBuild').configure { dependsOn(generateMaterialShader) }\n"
           "tasks.configureEach { if (name ==~ /check.*AarMetadata/) enabled = false }")
 
     # Bind strength/refraction to the live System UI GPU material shader.
