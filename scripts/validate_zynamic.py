@@ -140,8 +140,12 @@ for token in ("liquidGlassStrength", "liquidGlassRefraction"):
 if "applyMotionProfile(settings);" not in module_settings:
     raise SystemExit("Preview process does not apply the selected motion profile")
 capture = (root / "app/src/main/java/com/avolu/zynamicisland/settings/LiquidGlassBackdropCapture.java").read_text(encoding="utf-8")
-if "decor.draw(canvas)" not in capture or "target.getGlobalVisibleRect(targetRect)" not in capture or "MAX_EDGE = 1280" not in capture:
+if "decor.draw(canvas)" not in capture or "target.getGlobalVisibleRect(targetRect)" not in capture or "MAX_EDGE = 1024" not in capture:
     raise SystemExit("Live Android view-tree backdrop capture is missing")
+for token in ("!target.isAttachedToWindow()", "decor.getWindowVisibility() != View.VISIBLE",
+              "RuntimeException | OutOfMemoryError", "HOSTS.isEmpty()"):
+    if token not in capture:
+        raise SystemExit("Backdrop capture safety guard is missing: " + token)
 if "Brush.linearGradient" in bridge or "drawCircle(" in bridge or "LiquidNavigation(" in bridge or "LiquidSwitch(" in bridge:
     raise SystemExit("Handmade gradient-based glass replacement is still present")
 
