@@ -534,6 +534,25 @@ def apply_release_identity(root: Path) -> None:
     test = test.replace('"1.2.0 Zynamic Island",ZynamicBrand.VERSION_NAME', '"1.3.0 Zynamic Island",ZynamicBrand.VERSION_NAME')
     (root / test_rel).write_text(test, encoding="utf-8")
 
+    architecture = root / "docs/architecture/1.3.0-overview.md"
+    architecture.parent.mkdir(parents=True, exist_ok=True)
+    architecture.write_text(
+        "# Zynamic Island 1.3.0 architecture\n\n"
+        "## Navigation\n"
+        "- Home is status/version only.\n"
+        "- Island owns material, motion, card styling, accent and position categories.\n"
+        "- Tweaks owns quick switches, notifications, events, behaviour, performance and app rules.\n"
+        "- Lab is a queue for prototypes only; it does not claim unimplemented hooks are live.\n"
+        "- Tools owns search, diagnostics, rules and maintenance actions.\n\n"
+        "## Live preference path\n"
+        "SettingsActivity writes SharedPreferences and notifies SettingsProvider. ModuleSettings observes changes on its background reload thread, updates the switch signature, and notifies IslandController. TouchController reads the tap, outside-collapse and swipe-close preferences while preserving the existing gesture-sensitivity scale.\n\n"
+        "## Backdrop island material\n"
+        "The compositor capture is wrapped as a BitmapShader and passed into the original Backdrop 2.0.1 rounded-rectangle refraction/dispersion RuntimeShader. Size, crop offset and corner radii are derived from the MaterialFrame and the card's display bounds. The parent card shader retains its response field, capture crossfade, curved lighting and edge treatment. The lens path requires Android 13+; existing frosted and classic fallbacks are retained.\n\n"
+        "## Language\n"
+        "English is the canonical string table. Indonesian remains selectable with a complete resource table matching English until a full Indonesian translation is ready. The partial-language registry does not list Indonesian.\n",
+        encoding="utf-8"
+    )
+
     notes = root / "docs/release-notes/1.3.0-zynamic-island.md"
     notes.parent.mkdir(parents=True, exist_ok=True)
     notes.write_text(
