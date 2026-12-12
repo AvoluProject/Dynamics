@@ -178,7 +178,7 @@ def apply_settings_and_navigation(root: Path) -> None:
           "    public static boolean swipeUpClosesCards() { ensureStarted(); return swipeUpCloseCards; }\n")
     patch(root, str(settings.relative_to(root)),
           ' + "/swipeUpHides=" + swipeUpHides + "/swipeDownOpens=" + swipeDownOpens + "/iMotion=" + iMode',
-          ' + "/swipeUpHides=" + swipeUpHides + "/swipeDownOpens=" + swipeDownOpens + "/tapExpand=" + tapToExpand + "/tapOutside=" + tapOutsideCollapse + "/swipeClose=" + swipeUpCloseCards + "/iMotion=" + iMode')
+          ' + "/swipeUpHides=" + swipeUpHides + "/swipeDownOpens=" + swipeDownOpens + "/tapExpand=" + tapToExpand + "/tapOutside=" + tapOutsideCollapse + "/swipeClose=" + swipeUpCloseCards + "/iMotion=" + iMode + "/glass=" + liquidGlassIntensity + "/" + liquidGlassRefraction')
 
     touch_rel = "app/src/main/java/com/avolu/zynamicisland/island/view/TouchController.java"
     patch(root, touch_rel,
@@ -330,10 +330,6 @@ def apply_settings_and_navigation(root: Path) -> None:
                 new int[]{R.string.blur_mode_auto,R.string.blur_mode_always,R.string.blur_mode_off},
                 new int[]{OneUi.TAG_DEFAULT,0,0},ModuleSettings.readTransitionBlurMode(prefs),LivePreview.RING,
                 selected->prefs.edit().putInt(ModuleSettings.KEY_TRANSITION_BLUR,selected).apply());
-        LinearLayout gestures=ui.card(page);
-        quickSwitch(gestures,"Hide compact island with swipe up","Applies to compact iMotion.",ModuleSettings.KEY_SWIPE_UP_HIDES,true);
-        quickSwitch(gestures,"Expand island with swipe down","Use a downward pull instead of opening the notification shade.",ModuleSettings.KEY_SWIPE_DOWN_OPENS,true);
-        quickSwitch(gestures,"Swipe up to close expanded cards","Allow upward swipes to collapse the open card stack.",ModuleSettings.KEY_SWIPE_UP_CLOSE_CARDS,true);
     }
 
     private void cardStylePage() {
@@ -488,6 +484,17 @@ def apply_experimental_copy(root: Path) -> None:
     for old, new in translations.items():
         if old in data:
             data = data.replace(old, new)
+    live_start = "        SettingsActivity owner = (SettingsActivity) activity;\n"
+    live_end = "        for (int g = 0; g < GROUPS.length; g++) {\n"
+    if data.count(live_start) != 1 or data.count(live_end) != 1:
+        raise RuntimeError("Experimental Lab live section boundaries changed")
+    left = data.index(live_start)
+    right = data.index(live_end, left + len(live_start))
+    if right <= left:
+        raise RuntimeError("Experimental Lab live section boundaries are invalid")
+    data = data[:left] + (
+        '        ui.category(page, "Prototype Queue", "Ideas here are stored for future work only. They do not turn on System UI features.");\n'
+    ) + data[right:]
     path.write_text(data, encoding="utf-8")
 
 
