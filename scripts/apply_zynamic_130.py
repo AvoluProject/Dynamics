@@ -558,7 +558,7 @@ def apply_release_identity(root: Path) -> None:
         "ZYNAMIC ISLAND 1.3.0\n\n"
         "• Five-tab navigation: Home, Island, Tweaks, Lab and Tools.\n"
         "• Home now shows status and version only; controls are grouped into category pages.\n"
-        "• Island Material uses the original AndroidLiquidGlass 2.0.1 rounded-rectangle refraction and chromatic-dispersion shader over the real compositor capture.\n"
+        "• Island Material uses the original Backdrop Liquid Glass 2.0.1 rounded-rectangle refraction and chromatic-dispersion shader over the real compositor capture.\n"
         "• Added live tap-to-expand, tap-outside-to-collapse and swipe-up-to-close controls.\n"
         "• Quick Tweaks groups useful interaction, haptic, media, card, battery and icon controls.\n"
         "• English is the consistent app language; incomplete Indonesian translations are no longer exposed.\n"
