@@ -186,10 +186,10 @@ def apply_settings_and_navigation(root: Path) -> None:
           "            if (!scene.peekOpen && ModuleSettings.tapOutsideCollapses()) {\n                director.collapse();\n            }")
     patch(root, touch_rel,
           "        } else if (scene.mode == Mode.EXPANDED && axis == Axis.VERTICAL && dy < -m.dp(6)\n                && dy - (upwardSpeed() * RELEASE_LOOKAHEAD_S) < -m.dp(gesture(SWIPE_UP_DISMISS_DP))) {",
-          "        } else if (scene.mode == Mode.EXPANDED && axis == Axis.VERTICAL && ModuleSettings.swipeUpClosesCards()\n                && dy < -m.dp(6) && dy - (upwardSpeed() * RELEASE_LOOKAHEAD_S) < -m.dp(SWIPE_UP_DISMISS_DP)) {")
+          "        } else if (scene.mode == Mode.EXPANDED && axis == Axis.VERTICAL && ModuleSettings.swipeUpClosesCards()\n                && dy < -m.dp(6) && dy - (upwardSpeed() * RELEASE_LOOKAHEAD_S) < -m.dp(gesture(SWIPE_UP_DISMISS_DP))) {")
     patch(root, touch_rel,
           "        } else if (dy < -m.dp(gesture(FLICK_UP_MIN_DP)) && upwardSpeed() > m.dp(gesture(FLICK_UP_DP_PER_S))) {",
-          "        } else if (ModuleSettings.swipeUpClosesCards() && dy < -m.dp(FLICK_UP_MIN_DP) && upwardSpeed() > m.dp(FLICK_UP_DP_PER_S)) {")
+          "        } else if (ModuleSettings.swipeUpClosesCards() && dy < -m.dp(gesture(FLICK_UP_MIN_DP)) && upwardSpeed() > m.dp(gesture(FLICK_UP_DP_PER_S))) {")
     patch(root, touch_rel,
           "        if (scene.mode == Mode.COMPACT) {\n            director.expandFromPill();\n            return;\n        }",
           "        if (scene.mode == Mode.COMPACT) {\n            if (ModuleSettings.tapToExpand()) director.expandFromPill();\n            return;\n        }")
@@ -583,7 +583,6 @@ def main() -> int:
     root = args.source.resolve()
     try:
         apply_settings_and_navigation(root)
-        apply_navigation_and_pages(root)
         apply_material_renderer(root)
         apply_experimental_copy(root)
         apply_release_identity(root)
