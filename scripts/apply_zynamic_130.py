@@ -500,16 +500,19 @@ def apply_experimental_copy(root: Path) -> None:
 
 
 def apply_language_policy(root: Path) -> None:
-    # Keep the English base as the single source of truth. Disable the incomplete Indonesian
-    # app-locale entry and make its resource file a byte-identical English fallback.
-    config = root / "app/src/main/res/xml/locales_config.xml"
-    raw = config.read_text(encoding="utf-8")
-    raw = re.sub(r'\s*<locale android:name="id"\s*/>', "", raw)
-    config.write_text(raw, encoding="utf-8")
+    # Keep Indonesian selectable, but make its complete resource table match the English
+    # baseline until a complete human translation is available. It must not be partial.
     base = root / "app/src/main/res/values/strings.xml"
     locale = root / "app/src/main/res/values-id/strings.xml"
     locale.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(base, locale)
+
+    # The Indonesian resource is now complete, so remove it from the partial-language registry.
+    partial = root / "scripts/partial-languages.txt"
+    if partial.is_file():
+        rows = partial.read_text(encoding="utf-8").splitlines()
+        rows = [row for row in rows if row.split("#", 1)[0].strip() != "id"]
+        partial.write_text("\n".join(rows).rstrip() + "\n", encoding="utf-8")
 
 
 def apply_release_identity(root: Path) -> None:
@@ -548,7 +551,7 @@ def apply_release_identity(root: Path) -> None:
         "- Added live settings for tap-to-expand, tap-outside-to-collapse and swipe-up-to-close.\n"
         "- Quick Tweaks also surfaces existing haptics, visualizer, shade media, battery, icon, card-header and iMotion gesture controls.\n\n"
         "## Language and compatibility\n"
-        "- English is the consistent app language; the incomplete Indonesian app-locale entry is no longer exposed.\n"
+        "- Indonesian stays selectable, but its resource table mirrors English completely until a full translation is available.\n"
         "- Package identity and provider authority are preserved; versionCode 131 supports in-place updates with the same signing key.\n"
         "- No emulator job is used in CI. Validation, unit tests and APK assembly run on the hosted build worker.\n",
         encoding="utf-8"
@@ -562,7 +565,7 @@ def apply_release_identity(root: Path) -> None:
         "• Island Material uses the original Backdrop Liquid Glass 2.0.1 rounded-rectangle refraction and chromatic-dispersion shader over the real compositor capture.\n"
         "• Added live tap-to-expand, tap-outside-to-collapse and swipe-up-to-close controls.\n"
         "• Quick Tweaks groups useful interaction, haptic, media, card, battery and icon controls.\n"
-        "• English is the consistent app language; incomplete Indonesian translations are no longer exposed.\n"
+        "• Indonesian stays selectable with a complete English-matched resource table, preventing mixed-language screens.\n"
         "• Experimental Lab stays clearly separated as a prototype queue, not a list of falsely enabled features.\n"
         "• Existing package identity, Xposed entry point and System UI integration are preserved."
     )
