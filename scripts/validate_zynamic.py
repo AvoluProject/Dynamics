@@ -55,8 +55,8 @@ if "compileSdk 36" not in gradle or "version '9.5.0'" not in root_gradle:
     raise SystemExit("Backdrop 2.0.1 toolchain must use AGP 9.5.0 and compileSdk 36")
 if "check.*AarMetadata" not in gradle:
     raise SystemExit("Expected AAR metadata compatibility gate for Backdrop 2.0.1 is missing")
-for token in (f"namespace '{package}'", f"applicationId '{package}'", "versionCode 130",
-              "getOrElse('1.2.0 Zynamic Island')"):
+for token in (f"namespace '{package}'", f"applicationId '{package}'", "versionCode 131",
+              "getOrElse('1.3.0 Zynamic Island')"):
     if token not in gradle:
         raise SystemExit("Gradle identity/version check failed: " + token)
 
