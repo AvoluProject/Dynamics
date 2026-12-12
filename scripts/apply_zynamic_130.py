@@ -586,7 +586,7 @@ def apply_release_identity(root: Path) -> None:
         "• Quick Tweaks groups useful interaction, haptic, media, card, battery and icon controls.\n"
         "• Indonesian stays selectable with a complete English-matched resource table, preventing mixed-language screens.\n"
         "• Experimental Lab stays clearly separated as a prototype queue, not a list of falsely enabled features.\n"
-        "• Existing package identity, Xposed entry point and System UI integration are preserved."
+        "• Existing iMotion renderer, package identity, Xposed entry point and System UI integration are preserved."
     )
     xml = strings.read_text(encoding="utf-8")
     escaped = body.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
