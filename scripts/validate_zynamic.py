@@ -42,6 +42,8 @@ required = [
     root / "app/src/test/java/com/avolu/zynamicisland/island/graphics/LiquidProfileDefaultTest.java",
     root / "app/src/main/assets/xposed_init",
     root / "docs/release-notes/1.2.0-zynamic-island.md",
+    root / "docs/release-notes/1.3.0-zynamic-island.md",
+    root / "docs/architecture/1.3.0-overview.md",
 ]
 missing = [str(p) for p in required if not p.is_file()]
 if missing:
@@ -190,8 +192,10 @@ floating = (root / "app/src/main/java/com/avolu/zynamicisland/settings/FloatingP
 lab = (root / "app/src/main/java/com/avolu/zynamicisland/settings/ExperimentalLab.java").read_text(encoding="utf-8")
 if "LiquidGlassNavigationHost" not in floating:
     raise SystemExit("Floating navigation is not using the Liquid Glass Compose host")
-if "featureCount()" not in lab or "lab_queue_" not in lab or "LiquidGlassTuningScreen" not in lab or "new AnimationSpeedSlider" not in lab:
-    raise SystemExit("Experimental Lab live controls or prototype queue are missing")
+if "featureCount()" not in lab or "lab_queue_" not in lab or "Prototype Queue" not in lab:
+    raise SystemExit("Experimental Lab prototype queue is missing")
+if "LiquidGlassTuningScreen" in lab or "AnimationSpeedSlider" in lab:
+    raise SystemExit("Experimental Lab must not duplicate active Island controls")
 bridge = (root / "app/src/main/java/com/avolu/zynamicisland/settings/LiquidGlassComposeBridge.kt").read_text(encoding="utf-8")
 for label in ('"Home"', '"Island"', '"Tweaks"', '"Lab"', '"Tools"'):
     if label not in bridge:
@@ -211,6 +215,8 @@ for token in ("KEY_TAP_TO_EXPAND", "KEY_TAP_OUTSIDE_COLLAPSE", "KEY_SWIPE_UP_CLO
               "tapToExpand()", "tapOutsideCollapses()", "swipeUpClosesCards()"):
     if token not in module_settings:
         raise SystemExit("New live gesture preference is missing: " + token)
+if '"/glass=" + liquidGlassIntensity + "/" + liquidGlassRefraction' not in module_settings:
+    raise SystemExit("Liquid Glass strength/refraction values are missing from the live refresh signature")
 touch = (root / "app/src/main/java/com/avolu/zynamicisland/island/view/TouchController.java").read_text(encoding="utf-8")
 for token in ("ModuleSettings.tapToExpand()", "ModuleSettings.tapOutsideCollapses()", "ModuleSettings.swipeUpClosesCards()"):
     if token not in touch:
