@@ -1,4 +1,4 @@
-name: Build Zynamic Island 1.2.0
+name: Build Zynamic Island 1.3.0
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: zynamic-120-${{ github.sha }}
+  group: zynamic-130-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -67,7 +67,7 @@ jobs:
       - name: Apply 0.2.0 Motion Studio foundation
         run: python3 scripts/apply_motion_studio.py upstream
 
-      - name: Apply Zynamic Island 1.2.0 standalone namespace and live iMotion runtime
+      - name: Apply Zynamic Island 1.2.0 standalone identity and live iMotion runtime
         run: python3 scripts/apply_zynamic.py upstream
 
       - name: Apply Zynamic Island 1.1.0 floating navigation and Experimental Lab foundation
@@ -77,6 +77,8 @@ jobs:
         run: python3 scripts/apply_liquid_glass.py upstream
       - name: Copy original AndroidLiquidGlass 2.0.1 catalog components
         run: python3 scripts/apply_backdrop_reference.py upstream liquidglass
+      - name: Apply Zynamic Island 1.3.0 major UI, native lens material and live tweaks
+        run: python3 scripts/apply_zynamic_130.py upstream
 
       - name: Restore legacy Android source-set provider compatibility
         working-directory: upstream
@@ -127,8 +129,8 @@ jobs:
         working-directory: upstream
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/ZynamicIsland-1.2.0-debug.apk
-          cp app/build/outputs/apk/release/app-release-unsigned.apk dist/ZynamicIsland-1.2.0-unsigned.apk
+          cp app/build/outputs/apk/debug/app-debug.apk dist/ZynamicIsland-1.3.0-debug.apk
+          cp app/build/outputs/apk/release/app-release-unsigned.apk dist/ZynamicIsland-1.3.0-unsigned.apk
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
           ls -lh dist
 
@@ -136,7 +138,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ZynamicIsland-1.2.0
+          name: ZynamicIsland-1.3.0
           path: |
             upstream/dist/
             upstream/app/build/reports/tests/testDebugUnitTest/
