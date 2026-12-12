@@ -216,7 +216,7 @@ class LiquidGlassNavigationHost(
     initialIndex: Int,
     private val listener: LiquidGlassNavigationListener
 ) : FrameLayout(context) {
-    private val selected = mutableIntStateOf(initialIndex.coerceIn(0, 3))
+    private val selected = mutableIntStateOf(initialIndex.coerceIn(0, 4))
     private val sourceImage = mutableStateOf<ImageBitmap?>(null)
     private val compose = ComposeView(context)
 
@@ -237,8 +237,8 @@ class LiquidGlassNavigationHost(
             val backdrop = rememberLayerBackdrop()
             val dark = isSystemInDarkTheme()
             val textColor = if (dark) Color.White else Color(0xFF101114)
-            val labels = listOf("Beranda", "Island", "Lab", "Setelan")
-            val glyphs = listOf("⌂", "◉", "✧", "⚙")
+            val labels = listOf("Home", "Island", "Tweaks", "Lab", "Tools")
+            val glyphs = listOf("⌂", "◉", "☷", "✧", "⚙")
 
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 BackdropSource(sourceImage.value, backdrop)
@@ -249,10 +249,10 @@ class LiquidGlassNavigationHost(
                         listener.onSelect(next)
                     },
                     backdrop = backdrop,
-                    tabsCount = 4,
+                    tabsCount = 5,
                     modifier = Modifier.fillMaxSize().padding(horizontal = 3.dp, vertical = 1.dp)
                 ) {
-                    repeat(4) { index ->
+                    repeat(5) { index ->
                         LiquidBottomTab(
                             onClick = {
                                 selected.intValue = index
@@ -270,7 +270,7 @@ class LiquidGlassNavigationHost(
     }
 
     fun setSelected(index: Int) {
-        selected.intValue = index.coerceIn(0, 3)
+        selected.intValue = index.coerceIn(0, 4)
     }
 
     override fun onAttachedToWindow() {
@@ -453,6 +453,30 @@ final class LiquidGlassTuningScreen {
 }
 '''
 
+def copy_original_lens_shader(vendor: Path, app: Path) -> None:
+    source = vendor / "backdrop/src/commonMain/kotlin/com/kyant/backdrop/internal/Shaders.kt"
+    if not source.is_file():
+        raise RuntimeError("Original Backdrop shader source is missing: " + str(source))
+    raw = source.read_text(encoding="utf-8")
+    import re
+    sdf_match = re.search(r'private const val RoundedRectSDF = """(.*?)"""', raw, re.S)
+    lens_match = re.search(r'internal val RoundedRectRefractionWithDispersionShaderString = """(.*?)"""', raw, re.S)
+    if sdf_match is None or lens_match is None:
+        raise RuntimeError("Could not extract the original Backdrop rounded-rect dispersion shader")
+    shader = lens_match.group(1).replace("$RoundedRectSDF", sdf_match.group(1))
+    if "$RoundedRectSDF" in shader or "chromaticAberration" not in shader or "gradSdRoundedRect" not in shader:
+        raise RuntimeError("Original Backdrop lens shader expansion is incomplete")
+    target = app / "src/main/java/com/avolu/zynamicisland/island/material/BackdropLensShaderSource.kt"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(
+        "package com.avolu.zynamicisland.island.material\\n\\n"
+        "/** Original AndroidLiquidGlass 2.0.1 rounded-rectangle refraction and dispersion shader. */\\n"
+        "internal object BackdropLensShaderSource {\\n"
+        "    const val SOURCE: String = \"\"\"\\n" + shader + "\\n\"\"\"\\n"
+        "}\\n",
+        encoding="utf-8"
+    )
+
 def copy_original(vendor: Path, app: Path) -> None:
     component_source = vendor / "app/src/commonMain/kotlin/com/kyant/backdrop/catalog/components"
     utility_source = vendor / "app/src/commonMain/kotlin/com/kyant/backdrop/catalog/utils"
@@ -499,8 +523,11 @@ def apply(root: Path, vendor: Path) -> None:
         raise RuntimeError("The first argument must be the patched Zynamic upstream project.")
     if not (vendor / "backdrop/src/commonMain/kotlin/com/kyant/backdrop/Backdrop.kt").is_file():
         raise RuntimeError("The second argument must be the AndroidLiquidGlass 2.0.1 checkout.")
+    if not (vendor / "backdrop/src/commonMain/kotlin/com/kyant/backdrop/internal/Shaders.kt").is_file():
+        raise RuntimeError("The AndroidLiquidGlass 2.0.1 original shader source is missing.")
     app = root / "app"
     copy_original(vendor, app)
+    copy_original_lens_shader(vendor, app)
 
     settings = app / "src/main/java/com/avolu/zynamicisland/settings"
     settings.mkdir(parents=True, exist_ok=True)
