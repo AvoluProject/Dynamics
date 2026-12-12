@@ -266,7 +266,7 @@ def apply_settings_and_navigation(root: Path) -> None:
         ui.note(page,"Use the floating navigation to open Island, Tweaks, Lab or Tools. The dashboard stays clear of individual controls.");
     }
 """
-    replace_java_method(activity, "hub", hub, "aboutPage")
+    replace_java_method(activity, "hub", hub, "openLanguageSettings")
 
     data = activity.read_text(encoding="utf-8")
     settings_start = "    private void settingsTab() {\n"
@@ -417,17 +417,6 @@ def apply_settings_and_navigation(root: Path) -> None:
         });
     }
 
-    private void displayPage() {
-        // Search results for the old appearance category now land on the category overview.
-        ui.title(page,"Island","Material, motion, card styling and placement.",22);
-        LinearLayout categories=ui.card(page);
-        ui.linkRow(categories,"Material & Liquid Glass","Original Backdrop 2.0.1 lens material for island cards.",()->open(this::materialPage));
-        ui.linkRow(categories,"Motion & Animation","iMotion, spring profile, speed and transition behaviour.",()->open(this::motionPage));
-        ui.linkRow(categories,"Card Styling","Shape, icons, battery visibility and card details.",()->open(this::cardStylePage));
-        ui.linkRow(categories,"Accent & Ambient Glow","Colour system, album glow and appearance accents.",()->open(this::accentGlowPage));
-        ui.linkRow(categories,"Position & Camera","Island alignment, cutout calibration and placement preview.",()->open(position::open));
-    }
-
 """
     marker = "    private Switch previewToggle(LinearLayout group, int title, int summary, String key, boolean def) {\n"
     if data.count(marker) != 1:
@@ -495,6 +484,15 @@ def apply_experimental_copy(root: Path) -> None:
         raise RuntimeError("Experimental Lab live section boundaries are invalid")
     data = data[:left] + (
         '        ui.category(page, "Prototype Queue", "Ideas here are stored for future work only. They do not turn on System UI features.");\n'
+        '        LinearLayout queue = ui.card(page);\n'
+        '        TextView count = ui.text("Queued: " + queuedCount(prefs) + " / " + featureCount(), 13, ui.textColor);\n'
+        '        queue.addView(count);\n'
+        '        ui.actionRow(queue, "Clear queue", "Remove every prototype selected for later testing.", () -> {\n'
+        '            SharedPreferences.Editor editor = prefs.edit();\n'
+        '            for (Feature[] group : GROUPS) for (Feature feature : group) editor.remove(feature.key);\n'
+        '            editor.apply();\n'
+        '            count.setText("Queued: 0 / " + featureCount());\n'
+        '        });\n'
     ) + data[right:]
     path.write_text(data, encoding="utf-8")
 
