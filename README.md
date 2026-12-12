@@ -34,7 +34,7 @@ The Settings app is rebuilt around five clear destinations:
 
 ### Language consistency
 
-English is the single app-resource baseline. The incomplete Indonesian app-locale option is no longer exposed, and the Indonesian resource directory mirrors the English baseline so mixed-language screens do not appear. This does not change the phone's Android system language.
+English is the canonical app-resource baseline. Indonesian remains selectable, but its complete resource directory mirrors English until a full translation is ready. This prevents mixed-language screens and does not change the phone's Android system language.
 
 ## Compatibility and update identity
 
