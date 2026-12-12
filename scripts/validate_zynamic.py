@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate Zynamic Island 1.2.0 Liquid Glass integration, preview wiring and Xposed runtime."""
+"""Validate Zynamic Island 1.3.0 navigation, Backdrop lens and Xposed runtime."""
 from pathlib import Path
 import sys
 import xml.etree.ElementTree as ET
@@ -28,6 +28,7 @@ required = [
     root / "app/src/main/java/com/avolu/zynamicisland/settings/LiquidGlassComposeBridge.kt",
     root / "app/src/main/java/com/avolu/zynamicisland/settings/LiquidGlassTuningScreen.java",
     root / "app/src/main/java/com/avolu/zynamicisland/settings/LiquidGlassBackdropCapture.java",
+    root / "app/src/main/java/com/avolu/zynamicisland/island/material/BackdropLensShaderSource.kt",
     root / "app/src/main/java/com/kyant/backdrop/catalog/components/LiquidBottomTabs.kt",
     root / "app/src/main/java/com/kyant/backdrop/catalog/components/LiquidBottomTab.kt",
     root / "app/src/main/java/com/kyant/backdrop/catalog/components/LiquidToggle.kt",
@@ -82,8 +83,10 @@ if "Liquid Glass" not in strings.get("changelog_body", ""):
     raise SystemExit("Changelog does not describe Backdrop Liquid Glass")
 
 locales = ET.parse(root / "app/src/main/res/xml/locales_config.xml").getroot()
-if not any(node.get(android + "name") == "id" for node in locales.findall("locale")):
-    raise SystemExit("Indonesian locale is not registered")
+if any(node.get(android + "name") == "id" for node in locales.findall("locale")):
+    raise SystemExit("Incomplete Indonesian app-locale entry must not be exposed")
+if (root / "app/src/main/res/values/strings.xml").read_bytes() != (root / "app/src/main/res/values-id/strings.xml").read_bytes():
+    raise SystemExit("Fallback resource set is not consistent with the English base")
 
 icon = ET.parse(root / "app/src/main/res/mipmap-anydpi/ic_launcher.xml").getroot()
 foreground = icon.find("foreground")
@@ -134,9 +137,18 @@ for token in ("LiquidBottomTabs(", "LiquidBottomTab(", "LiquidToggle(", "LiquidS
 for token in ("PROFILE_ELASTIC", "activeProfile = PROFILE_LIQUID"):
     if token not in motion:
         raise SystemExit("Liquid/Elastic motion profiles are not active: " + token)
-for token in ("liquidGlassStrength", "liquidGlassRefraction"):
-    if token not in frosted_surface or token not in shader:
-        raise SystemExit("System UI glass material control is not wired: " + token)
+lens_source = (root / "app/src/main/java/com/avolu/zynamicisland/island/material/BackdropLensShaderSource.kt").read_text(encoding="utf-8")
+for token in ("liquidGlassStrength", "BackdropLensShaderSource.SOURCE", "liquidLens.setInputShader(\"content\",backdrop)",
+              "liquidLens.setFloatUniform(\"size\"", "liquidLens.setFloatUniform(\"offset\"",
+              "liquidLens.setFloatUniform(\"cornerRadii\"", "liquidLens.setFloatUniform(\"chromaticAberration\"",
+              "ModuleSettings.liquidGlassRefraction()"):
+    if token not in frosted_surface:
+        raise SystemExit("System UI Backdrop lens control is not wired: " + token)
+for token in ("chromaticAberration", "gradSdRoundedRect", "uniform shader content", "refractionAmount"):
+    if token not in lens_source:
+        raise SystemExit("Original Backdrop lens shader content is incomplete: " + token)
+if "liquidGlassStrength" not in shader or "liquidGlassRefraction" in shader or "refractionOffset" in shader:
+    raise SystemExit("Parent glass shader still contains the old imitation refraction path")
 if "applyMotionProfile(settings);" not in module_settings:
     raise SystemExit("Preview process does not apply the selected motion profile")
 capture = (root / "app/src/main/java/com/avolu/zynamicisland/settings/LiquidGlassBackdropCapture.java").read_text(encoding="utf-8")
@@ -180,10 +192,29 @@ if "LiquidGlassNavigationHost" not in floating:
     raise SystemExit("Floating navigation is not using the Liquid Glass Compose host")
 if "featureCount()" not in lab or "lab_queue_" not in lab or "LiquidGlassTuningScreen" not in lab or "new AnimationSpeedSlider" not in lab:
     raise SystemExit("Experimental Lab live controls or prototype queue are missing")
-if "this::experimentalPage" not in settings_activity or "new FloatingPillNavigation" not in settings_activity:
-    raise SystemExit("Floating navigation does not expose the Experimental tab")
-if "versionCode 130" not in gradle or "getOrElse('1.2.0 Zynamic Island')" not in gradle:
-    raise SystemExit("1.2.0 build number/version is not incremented")
+bridge = (root / "app/src/main/java/com/avolu/zynamicisland/settings/LiquidGlassComposeBridge.kt").read_text(encoding="utf-8")
+for label in ('"Home"', '"Island"', '"Tweaks"', '"Lab"', '"Tools"'):
+    if label not in bridge:
+        raise SystemExit("Five-destination navigation is missing: " + label)
+if "tabsCount = 5" not in bridge or "case 4: return this::toolsTab" not in settings_activity:
+    raise SystemExit("Five-tab navigation router is incomplete")
+for token in ("this::displayPage", "this::tweaksTab", "this::experimentalPage", "this::toolsTab"):
+    if token not in settings_activity:
+        raise SystemExit("Top-level destination is not connected: " + token)
+home = settings_activity.split("private void hub() {", 1)[1].split("private void aboutPage()", 1)[0]
+if "ui.linkRow(" in home or "ui.tile(" in home or "ui.switchRow(" in home:
+    raise SystemExit("Dashboard still contains category controls")
+if "versionCode 131" not in gradle or "getOrElse('1.3.0 Zynamic Island')" not in gradle:
+    raise SystemExit("1.3.0 build number/version is not incremented")
+
+for token in ("KEY_TAP_TO_EXPAND", "KEY_TAP_OUTSIDE_COLLAPSE", "KEY_SWIPE_UP_CLOSE_CARDS",
+              "tapToExpand()", "tapOutsideCollapses()", "swipeUpClosesCards()"):
+    if token not in module_settings:
+        raise SystemExit("New live gesture preference is missing: " + token)
+touch = (root / "app/src/main/java/com/avolu/zynamicisland/island/view/TouchController.java").read_text(encoding="utf-8")
+for token in ("ModuleSettings.tapToExpand()", "ModuleSettings.tapOutsideCollapses()", "ModuleSettings.swipeUpClosesCards()"):
+    if token not in touch:
+        raise SystemExit("New gesture setting is not connected to TouchController: " + token)
 
 # No old namespace is allowed in executable app sources, manifest, Gradle, assets or resource paths.
 scan_roots = [root / "app/src", root / "app/build.gradle"]
@@ -200,4 +231,4 @@ for entry_path in scan_roots:
         if old_package in data or "dev/android/dynamicisland" in data:
             raise SystemExit("Old package identity remains in executable source: " + str(file.relative_to(root)))
 
-print("Zynamic Island 1.2.0 standalone identity, Backdrop Liquid Glass UI, live preview, Liquid/Elastic profiles, System UI shader and Xposed runtime: OK")
+print("Zynamic Island 1.3.0 identity, five-tab navigation, original Backdrop 2.0.1 island lens, live gesture tweaks, English fallback and Xposed runtime: OK")
