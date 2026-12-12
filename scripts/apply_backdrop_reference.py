@@ -469,11 +469,11 @@ def copy_original_lens_shader(vendor: Path, app: Path) -> None:
     target = app / "src/main/java/com/avolu/zynamicisland/island/material/BackdropLensShaderSource.kt"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(
-        "package com.avolu.zynamicisland.island.material\\n\\n"
-        "/** Original AndroidLiquidGlass 2.0.1 rounded-rectangle refraction and dispersion shader. */\\n"
-        "internal object BackdropLensShaderSource {\\n"
-        "    const val SOURCE: String = \"\"\"\\n" + shader + "\\n\"\"\"\\n"
-        "}\\n",
+        "package com.avolu.zynamicisland.island.material\n\n"
+        "/** Original AndroidLiquidGlass 2.0.1 rounded-rectangle refraction and dispersion shader. */\n"
+        "internal object BackdropLensShaderSource {\n"
+        "    const val SOURCE: String = \"\"\"\n" + shader + "\n\"\"\"\n"
+        "}\n",
         encoding="utf-8"
     )
 
