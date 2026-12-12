@@ -85,10 +85,13 @@ if "Liquid Glass" not in strings.get("changelog_body", ""):
     raise SystemExit("Changelog does not describe Backdrop Liquid Glass")
 
 locales = ET.parse(root / "app/src/main/res/xml/locales_config.xml").getroot()
-if any(node.get(android + "name") == "id" for node in locales.findall("locale")):
-    raise SystemExit("Incomplete Indonesian app-locale entry must not be exposed")
+if not any(node.get(android + "name") == "id" for node in locales.findall("locale")):
+    raise SystemExit("Indonesian app locale must remain selectable")
 if (root / "app/src/main/res/values/strings.xml").read_bytes() != (root / "app/src/main/res/values-id/strings.xml").read_bytes():
-    raise SystemExit("Fallback resource set is not consistent with the English base")
+    raise SystemExit("Indonesian resource set must match the complete English base")
+partial_registry = root / "scripts/partial-languages.txt"
+if partial_registry.is_file() and any(line.split("#", 1)[0].strip() == "id" for line in partial_registry.read_text(encoding="utf-8").splitlines()):
+    raise SystemExit("Complete Indonesian fallback must not remain registered as a partial language")
 
 icon = ET.parse(root / "app/src/main/res/mipmap-anydpi/ic_launcher.xml").getroot()
 foreground = icon.find("foreground")
