@@ -132,7 +132,14 @@ def apply_material_renderer(root: Path) -> None:
         "lit+=(lit-surface)*(.18*response*rim*liquidGlassRefraction);",
         "lit+=(lit-surface)*(.18*response*rim);", 1
     )
+    # Refraction belongs to the nested original Backdrop lens shader. The parent frosted
+    # shader retains only the intensity blend; leaving an unused uniform can be rejected
+    # by RuntimeShader on some Android GPU drivers.
+    shader = shader.replace("uniform float liquidGlassRefraction;\n", "", 1)
     shader_path.write_text(shader, encoding="utf-8")
+    patch(root, rel,
+          '            shader.setFloatUniform("liquidGlassRefraction", ModuleSettings.liquidGlassRefraction());\n',
+          "")
 
 
 def apply_settings_and_navigation(root: Path) -> None:
@@ -548,6 +555,7 @@ def apply_release_identity(root: Path) -> None:
         "• Added live tap-to-expand, tap-outside-to-collapse and swipe-up-to-close controls.\n"
         "• Quick Tweaks groups useful interaction, haptic, media, card, battery and icon controls.\n"
         "• English is the consistent app language; incomplete Indonesian translations are no longer exposed.\n"
+        "• Experimental Lab stays clearly separated as a prototype queue, not a list of falsely enabled features.\n"
         "• Existing package identity, Xposed entry point and System UI integration are preserved."
     )
     xml = strings.read_text(encoding="utf-8")
