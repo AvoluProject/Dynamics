@@ -315,7 +315,7 @@ def apply_settings_and_navigation(root: Path) -> None:
         radios(R.string.anim_title,R.string.desc_animation,
                 new int[]{R.string.anim_new,R.string.anim_legacy,R.string.imode_title},
                 new int[]{OneUi.TAG_DEFAULT,0,OneUi.TAG_RECOMMENDED},
-                flag(ModuleSettings.KEY_I_MODE,true) ? 2 : flag(ModuleSettings.KEY_LEGACY_ANIMATION,false) ? 1 : 0,
+                flag(ModuleSettings.KEY_I_MODE, true) ? 2 : flag(ModuleSettings.KEY_LEGACY_ANIMATION, false) ? 1 : 0,
                 LivePreview.RING,selected->prefs.edit()
                         .putBoolean(ModuleSettings.KEY_LEGACY_ANIMATION,selected==1)
                         .putBoolean(ModuleSettings.KEY_I_MODE,selected==2).apply());
